@@ -1,4 +1,22 @@
 package QuickOrder.Restauration.Repository;
 
-public interface PaiementRepo {
+import QuickOrder.Restauration.Model.EtatPaiement;
+import QuickOrder.Restauration.Model.Paiement;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+public interface PaiementRepo extends JpaRepository<Paiement, Long> {
+
+    @Query("select coalesce(sum(p.montant), 0) from Paiement p "
+            + "where p.datePaiement >= :debut and p.datePaiement < :fin "
+            + "and p.etat = :etat")
+    BigDecimal sumAcceptedAmountBetween(
+            @Param("debut") LocalDateTime debut,
+            @Param("fin") LocalDateTime fin,
+            @Param("etat") EtatPaiement etat
+    );
 }

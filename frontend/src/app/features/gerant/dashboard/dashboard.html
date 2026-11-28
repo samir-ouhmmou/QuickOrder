@@ -1,0 +1,72 @@
+<main class="dashboard">
+  <header class="dashboard__heading">
+    <div>
+      <p class="eyebrow">Dar Dmana · Espace professionnel</p>
+      <h1>Bonjour, <span>{{ firstName }}</span></h1>
+      <p class="intro">Suivez l’activité du restaurant aujourd’hui.</p>
+    </div>
+    <a class="catalog-link" routerLink="/gerant">Gérer la carte <span aria-hidden="true">→</span></a>
+  </header>
+
+  @if (loading()) {
+    <p class="notice" role="status">Chargement du tableau de bord…</p>
+  } @else if (error()) {
+    <section class="panel error-panel" role="alert">
+      <p>Impossible de charger les données du tableau de bord.</p>
+      <button type="button" class="retry-button" (click)="loadStats()">Réessayer</button>
+    </section>
+  } @else if (stats(); as dashboard) {
+    <section class="metrics" aria-label="Indicateurs du jour">
+      <article class="metric">
+        <span class="metric__icon" aria-hidden="true">▤</span>
+        <div><p>Commandes du jour</p><strong>{{ dashboard.commandesDuJour }}</strong></div>
+      </article>
+      <article class="metric">
+        <span class="metric__icon metric__icon--amber" aria-hidden="true">◷</span>
+        <div><p>Commandes en attente</p><strong>{{ dashboard.commandesEnAttente }}</strong></div>
+      </article>
+      <article class="metric">
+        <span class="metric__icon metric__icon--green" aria-hidden="true">MAD</span>
+        <div><p>Chiffre d’affaires du jour</p><strong>{{ dashboard.chiffreAffairesDuJour | currency:'MAD':'symbol':'1.0-2' }}</strong></div>
+      </article>
+      <article class="metric">
+        <span class="metric__icon metric__icon--blue" aria-hidden="true">▦</span>
+        <div><p>Tables occupées</p><strong>{{ dashboard.tablesOccupees }}</strong></div>
+      </article>
+    </section>
+
+    <section class="panel stock-panel">
+      <div class="panel__heading">
+        <div>
+          <p class="eyebrow">Inventaire</p>
+          <h2>État du stock</h2>
+        </div>
+        <span class="stock-count" [class.stock-count--alert]="dashboard.alertesStock.length > 0">
+          {{ dashboard.alertesStock.length }} alerte{{ dashboard.alertesStock.length === 1 ? '' : 's' }}
+        </span>
+      </div>
+
+      @if (dashboard.alertesStock.length === 0) {
+        <p class="empty-state">Tous les ingrédients sont au-dessus de leur seuil d’alerte.</p>
+      } @else {
+        <div class="stock-table-wrap">
+          <table>
+            <thead>
+              <tr><th>Ingrédient</th><th>Stock disponible</th><th>Seuil d’alerte</th><th>État</th></tr>
+            </thead>
+            <tbody>
+              @for (item of dashboard.alertesStock; track item.ingredientId) {
+                <tr>
+                  <th scope="row">{{ item.nom }}</th>
+                  <td>{{ item.quantiteStock }} {{ item.unite }}</td>
+                  <td>{{ item.seuilAlerte }} {{ item.unite }}</td>
+                  <td><span class="status">À réapprovisionner</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</main>

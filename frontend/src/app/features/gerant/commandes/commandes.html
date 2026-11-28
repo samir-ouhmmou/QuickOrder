@@ -1,0 +1,163 @@
+<main class="commandes-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">Dar Dmana · Gestion des commandes</p>
+      <h1>Commandes</h1>
+      <p class="intro">Suivez, confirmez et gérez toutes les commandes du restaurant.</p>
+    </div>
+    <a class="back-link" routerLink="/gerant/dashboard">← Tableau de bord</a>
+  </header>
+
+  <!-- Feedback -->
+  @if (feedback(); as fb) {
+    <div class="feedback" [class.feedback--success]="fb.kind === 'success'" [class.feedback--error]="fb.kind === 'error'" role="alert">
+      <span>{{ fb.text }}</span>
+      <button type="button" class="feedback__close" (click)="dismissFeedback()">✕</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <p class="notice" role="status">Chargement des commandes…</p>
+  } @else if (error()) {
+    <section class="panel error-panel" role="alert">
+      <p>Impossible de charger les commandes.</p>
+      <button type="button" class="btn btn--primary" (click)="loadCommandes()">Réessayer</button>
+    </section>
+  } @else {
+    <!-- Stats -->
+    <section class="metrics" aria-label="Résumé des commandes">
+      <article class="metric">
+        <span class="metric__icon" aria-hidden="true">▤</span>
+        <div><p>Total</p><strong>{{ stats().total }}</strong></div>
+      </article>
+      <article class="metric">
+        <span class="metric__icon metric__icon--amber" aria-hidden="true">◷</span>
+        <div><p>En attente</p><strong>{{ stats().enAttente }}</strong></div>
+      </article>
+      <article class="metric">
+        <span class="metric__icon metric__icon--blue" aria-hidden="true">⚙</span>
+        <div><p>En préparation</p><strong>{{ stats().enPreparation }}</strong></div>
+      </article>
+      <article class="metric">
+        <span class="metric__icon metric__icon--green" aria-hidden="true">✓</span>
+        <div><p>Prêtes</p><strong>{{ stats().pretes }}</strong></div>
+      </article>
+    </section>
+
+    <!-- Filters -->
+    <div class="filters">
+      <button type="button" class="filter-btn" [class.filter-btn--active]="filterEtat() === 'TOUTES'" (click)="setFilter('TOUTES')">Toutes</button>
+      @for (etat of etats; track etat) {
+        <button type="button" class="filter-btn" [class.filter-btn--active]="filterEtat() === etat" (click)="setFilter(etat)">{{ etatLabel(etat) }}</button>
+      }
+    </div>
+
+    <!-- Table -->
+    <section class="panel">
+      @if (filteredCommandes().length === 0) {
+        <p class="empty-state">Aucune commande trouvée.</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Date</th>
+                <th>Client</th>
+                <th>Table</th>
+                <th>Montant</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (cmd of filteredCommandes(); track cmd.id) {
+                <tr>
+                  <td class="cell-id">{{ cmd.id }}</td>
+                  <td>{{ cmd.dateCreation | date:'dd/MM/yyyy HH:mm' }}</td>
+                  <td>{{ cmd.nomClient ?? '—' }}</td>
+                  <td>{{ cmd.numeroTable ?? '—' }}</td>
+                  <td class="cell-amount">{{ cmd.montantTotal | currency:'MAD':'symbol':'1.2-2' }}</td>
+                  <td><span class="badge" [class]="etatClass(cmd.etat)">{{ etatLabel(cmd.etat) }}</span></td>
+                  <td class="cell-actions">
+                    <button type="button" class="btn btn--sm btn--outline" (click)="selectCommande(cmd)">Détails</button>
+                    @if (cmd.etat === 'EN_ATTENTE') {
+                      <button type="button" class="btn btn--sm btn--success" [disabled]="actionLoading()" (click)="confirmer(cmd.id)">Confirmer</button>
+                    }
+                    @if (cmd.etat !== 'ANNULEE' && cmd.etat !== 'PAYEE') {
+                      <button type="button" class="btn btn--sm btn--danger" [disabled]="actionLoading()" (click)="annuler(cmd.id)">Annuler</button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <!-- Detail modal -->
+    @if (selectedCommande(); as cmd) {
+      <div class="overlay" (click)="closeDetail()"></div>
+      <aside class="detail-panel">
+        <header class="detail-panel__header">
+          <h2>Commande #{{ cmd.id }}</h2>
+          <button type="button" class="detail-panel__close" (click)="closeDetail()">✕</button>
+        </header>
+
+        <div class="detail-panel__body">
+          <dl class="detail-grid">
+            <dt>Date</dt>
+            <dd>{{ cmd.dateCreation | date:'dd/MM/yyyy à HH:mm' }}</dd>
+            <dt>Client</dt>
+            <dd>{{ cmd.nomClient ?? 'Non renseigné' }}</dd>
+            <dt>Table</dt>
+            <dd>{{ cmd.numeroTable ?? 'Non renseignée' }}</dd>
+            <dt>Statut</dt>
+            <dd><span class="badge" [class]="etatClass(cmd.etat)">{{ etatLabel(cmd.etat) }}</span></dd>
+            <dt>Commentaire</dt>
+            <dd>{{ cmd.commentaire ?? 'Aucun' }}</dd>
+          </dl>
+
+          @if (cmd.lignes && cmd.lignes.length > 0) {
+            <h3>Détail des plats</h3>
+            <table class="detail-table">
+              <thead>
+                <tr><th>Plat</th><th>Qté</th><th>P.U.</th><th>Sous-total</th></tr>
+              </thead>
+              <tbody>
+                @for (ligne of cmd.lignes; track ligne.id) {
+                  <tr>
+                    <td>{{ ligne.nomPlat }}</td>
+                    <td>{{ ligne.quantite }}</td>
+                    <td>{{ ligne.prixUnitaire | currency:'MAD':'symbol':'1.2-2' }}</td>
+                    <td>{{ ligne.sousTotal | currency:'MAD':'symbol':'1.2-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+
+          <div class="detail-total">
+            <strong>Total :</strong>
+            <strong>{{ cmd.montantTotal | currency:'MAD':'symbol':'1.2-2' }}</strong>
+          </div>
+
+          <!-- Change status -->
+          @if (cmd.etat !== 'ANNULEE' && cmd.etat !== 'PAYEE') {
+            <div class="detail-actions">
+              <label>Changer le statut :</label>
+              <div class="status-btns">
+                @for (etat of etats; track etat) {
+                  @if (etat !== 'ANNULEE' && etat !== cmd.etat) {
+                    <button type="button" class="btn btn--sm btn--outline" [disabled]="actionLoading()" (click)="changerStatut(cmd.id, etat)">{{ etatLabel(etat) }}</button>
+                  }
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </aside>
+    }
+  }
+</main>

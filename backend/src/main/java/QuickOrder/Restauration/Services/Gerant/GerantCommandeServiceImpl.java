@@ -1,0 +1,112 @@
+package QuickOrder.Restauration.Services.Gerant;
+
+import QuickOrder.Restauration.Dto.Gerant.GerantCommandeDTO;
+import QuickOrder.Restauration.Exceptions.RousourceNNotFound;
+import QuickOrder.Restauration.Model.Commande;
+import QuickOrder.Restauration.Model.EtatCommande;
+import QuickOrder.Restauration.Repository.CommandeRepo;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class GerantCommandeServiceImpl implements GerantCommandeService {
+
+    private final CommandeRepo commandeRepo;
+
+    @Override
+    public List<GerantCommandeDTO> getAllCommandes() {
+        return commandeRepo.findAll()
+                .stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
+    @Override
+    public GerantCommandeDTO getCommandeById(Long id) {
+        Commande commande = commandeRepo.findById(id)
+                .orElseThrow(() -> new RousourceNNotFound("Commande non trouvée avec l'id : " + id));
+        return toDTO(commande);
+    }
+
+    @Override
+    public GerantCommandeDTO confirmerCommande(Long id) {
+        Commande commande = commandeRepo.findById(id)
+                .orElseThrow(() -> new RousourceNNotFound("Commande non trouvée avec l'id : " + id));
+
+        if (commande.getEtat() != EtatCommande.EN_ATTENTE) {
+            throw new IllegalArgumentException(
+                    "Seule une commande en attente peut être confirmée. État actuel : " + commande.getEtat());
+        }
+
+        commande.changerEtat(EtatCommande.EN_PREPARATION);
+        return toDTO(commandeRepo.save(commande));
+    }
+
+    @Override
+    public GerantCommandeDTO annulerCommande(Long id) {
+        Commande commande = commandeRepo.findById(id)
+                .orElseThrow(() -> new RousourceNNotFound("Commande non trouvée avec l'id : " + id));
+
+        if (commande.getEtat() == EtatCommande.ANNULEE) {
+            throw new IllegalArgumentException("Cette commande est déjà annulée.");
+        }
+        if (commande.getEtat() == EtatCommande.PAYEE) {
+            throw new IllegalArgumentException("Impossible d'annuler une commande déjà payée.");
+        }
+
+        commande.annuler();
+        return toDTO(commandeRepo.save(commande));
+    }
+
+    @Override
+    public GerantCommandeDTO changerStatut(Long id, EtatCommande nouveauStatut) {
+        Commande commande = commandeRepo.findById(id)
+                .orElseThrow(() -> new RousourceNNotFound("Commande non trouvée avec l'id : " + id));
+
+        if (nouveauStatut == null) {
+            throw new IllegalArgumentException("Le nouveau statut ne peut pas être null.");
+        }
+        if (commande.getEtat() == EtatCommande.ANNULEE) {
+            throw new IllegalArgumentException("Impossible de modifier le statut d'une commande annulée.");
+        }
+
+        commande.changerEtat(nouveauStatut);
+        return toDTO(commandeRepo.save(commande));
+    }
+
+    private GerantCommandeDTO toDTO(Commande commande) {
+        GerantCommandeDTO dto = new GerantCommandeDTO();
+        dto.setId(commande.getId());
+        dto.setDateCreation(commande.getDateCreation());
+        dto.setEtat(commande.getEtat());
+        dto.setMontantTotal(commande.getMontantTotal());
+        dto.setCommentaire(commande.getCommentaire());
+
+        if (commande.getClient() != null) {
+            dto.setNomClient(commande.getClient().getNom() + " " + commande.getClient().getPrenom());
+        }
+
+        if (commande.getTableRestaurant() != null) {
+            dto.setNumeroTable(commande.getTableRestaurant().getNumero());
+        }
+
+        if (commande.getLigneCommandes() != null) {
+            dto.setLignes(commande.getLigneCommandes().stream()
+                    .map(lc -> {
+                        GerantCommandeDTO.LigneCommandeDTO lcDto = new GerantCommandeDTO.LigneCommandeDTO();
+                        lcDto.setId(lc.getId());
+                        lcDto.setNomPlat(lc.getPlat() != null ? lc.getPlat().getNom() : "Plat inconnu");
+                        lcDto.setQuantite(lc.getQuantite());
+                        lcDto.setPrixUnitaire(lc.getPrixUnitaire());
+                        lcDto.setSousTotal(lc.getSousTotal());
+                        return lcDto;
+                    })
+                    .toList());
+        }
+
+        return dto;
+    }
+}

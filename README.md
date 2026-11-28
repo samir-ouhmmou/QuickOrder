@@ -10,7 +10,7 @@
 
 ## 🚀 Démarrage local
 
-Prérequis : Docker, Java 21 et Node.js.
+Prérequis : Docker, Java 25 et Node.js.
 
 1. Démarrer PostgreSQL depuis la racine du projet : `docker compose up -d postgres`
 2. Dans `backend`, lancer l'API : `.\mvnw.cmd spring-boot:run` (port `8081`)

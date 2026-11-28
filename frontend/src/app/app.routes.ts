@@ -1,4 +1,4 @@
-﻿import { Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { JwtTest } from './features/jwt-test/jwt-test';
 import { Home } from './pages/home/home';
 import { Carte } from './pages/carte/carte';
@@ -8,6 +8,8 @@ import { GoogleCallback } from './pages/login/google-callback';
 import { Restaurant } from './pages/restaurant/restaurant';
 import { roleGuard } from './pages/carte/guards/role';
 import { Dashboard } from './features/admin/dashboard/dashboard';
+import { GerantDashboard } from './features/gerant/dashboard/dashboard';
+import { GerantCommandes } from './features/gerant/commandes/commandes';
 import { AdminLayout } from './core/layout/admin-layout/admin-layout';
 import { Gerant } from './pages/gerant/gerant';
 import { managerGuard } from './services/auth/manager.guard';
@@ -20,9 +22,25 @@ export const routes: Routes = [
   { path: 'restaurant', component: Restaurant },
   {
     path: 'gerant',
-    component: Gerant,
     canActivate: [managerGuard],
-    title: 'Gestion du restaurant | Dar Dmana',
+    children: [
+      {
+        path: '',
+        pathMatch: 'full',
+        component: Gerant,
+        title: 'Gestion du restaurant | Dar Dmana',
+      },
+      {
+        path: 'dashboard',
+        component: GerantDashboard,
+        title: 'Tableau de bord gérant | Dar Dmana',
+      },
+      {
+        path: 'commandes',
+        component: GerantCommandes,
+        title: 'Gestion des commandes | Dar Dmana',
+      },
+    ],
   },
   { path: 'auth/callback', component: GoogleCallback },
   { path: 'jwt-test', component: JwtTest },

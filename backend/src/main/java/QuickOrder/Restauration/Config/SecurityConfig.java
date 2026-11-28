@@ -43,6 +43,8 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/admin/dashboard/stats").permitAll()
+                        .requestMatchers("/api/gerant/dashboard", "/api/gerant/dashboard/**")
+                        .hasAnyRole("ADMIN", "GERANT")
 
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/api/auth/google/enabled").permitAll()
