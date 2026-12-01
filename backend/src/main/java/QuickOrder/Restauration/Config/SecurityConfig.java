@@ -43,8 +43,6 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/api/admin/dashboard/stats").permitAll()
-                        .requestMatchers("/api/gerant/dashboard", "/api/gerant/dashboard/**")
-                        .hasAnyRole("ADMIN", "GERANT")
 
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                                 .requestMatchers(HttpMethod.GET, "/api/auth/google/enabled").permitAll()
@@ -53,16 +51,6 @@ public class SecurityConfig {
                                         "/api/category", "/api/category/**",
                                         "/api/plats", "/api/plats/**"
                                 ).permitAll()
-                                .requestMatchers(
-                                        HttpMethod.POST, "/api/category", "/api/category/**",
-                                        "/api/plats", "/api/plats/**"
-                                ).hasAnyRole("ADMIN", "GERANT")
-                                .requestMatchers(
-                                        HttpMethod.PUT, "/api/category/**", "/api/plats/**"
-                                ).hasAnyRole("ADMIN", "GERANT")
-                                .requestMatchers(
-                                        HttpMethod.DELETE, "/api/category/**", "/api/plats/**"
-                                ).hasAnyRole("ADMIN", "GERANT")
                                 .anyRequest().authenticated()
                 )
                 .formLogin(form->form.disable())

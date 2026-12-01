@@ -2,6 +2,8 @@ package QuickOrder.Restauration;
 
 import QuickOrder.Restauration.Model.Categorie;
 import QuickOrder.Restauration.Model.Plat;
+import QuickOrder.Restauration.Model.Role;
+import QuickOrder.Restauration.Model.Utilisateur;
 import QuickOrder.Restauration.Repository.CategoryRepo;
 import QuickOrder.Restauration.Repository.ClientRepo;
 import QuickOrder.Restauration.Repository.PLatRepo;
@@ -24,11 +26,18 @@ public class RestaurationApplication {
 	@Bean
 	CommandLineRunner initDatabase(
 			CategoryRepo categoryRepo,
-			PLatRepo platRepo) {
+			PLatRepo platRepo,UtilisateurRepo utilisateurRepo,PasswordEncoder passwordEncoder) {
 
 		return args -> {
-
-			// Vérifier si les catégories existent déjà
+//			Utilisateur utilisateur=new Utilisateur();
+//			utilisateur.setMotDePass(passwordEncoder.encode("athmane123"));
+//			utilisateur.setNom("Mezine");
+//			utilisateur.setActif(true);
+//			utilisateur.setEmail("athman@gmail.com");
+//			utilisateur.setRole(Role.GERANT);
+//			utilisateur.setPrenom("Athmane");
+//			utilisateurRepo.save(utilisateur);
+//			// Vérifier si les catégories existent déjà
 			if (categoryRepo.count() > 0) {
 				System.out.println("Les données existent déjà !");
 				return;
