@@ -12,7 +12,7 @@ import { GerantDashboard } from './features/gerant/dashboard/dashboard';
 import { GerantCommandes } from './features/gerant/commandes/commandes';
 import { AdminLayout } from './core/layout/admin-layout/admin-layout';
 import { Gerant } from './pages/gerant/gerant';
-import { managerGuard } from './services/auth/manager.guard';
+import {managerGuard} from './Services/auth/manager.guard';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'Dar Dmana | Authentic Moroccan Catering' },
