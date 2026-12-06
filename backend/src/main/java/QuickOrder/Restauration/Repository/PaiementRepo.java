@@ -8,8 +8,10 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 public interface PaiementRepo extends JpaRepository<Paiement, Long> {
+    Optional<Paiement> findFirstByCommande_IdOrderByDatePaiementDesc(Long commandeId);
 
     @Query("select coalesce(sum(p.montant), 0) from Paiement p "
             + "where p.datePaiement >= :debut and p.datePaiement < :fin "

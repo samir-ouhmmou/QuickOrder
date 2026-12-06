@@ -1,0 +1,48 @@
+<main class="history-page">
+  <section class="history container">
+    <a class="history__back" routerLink="/carte">← Retour à la carte</a>
+
+    <header class="history__header">
+      <p class="eyebrow">Espace client</p>
+      <h1>Historique des <span>commandes</span></h1>
+      <p>Retrouvez vos commandes précédentes et consultez leur statut.</p>
+    </header>
+
+    @if (loading()) {
+      <p class="history__message" role="status">Chargement de vos commandes…</p>
+    } @else if (errorMessage()) {
+      <p class="history__error" role="alert">{{ errorMessage() }}</p>
+    } @else if (commandes().length === 0) {
+      <section class="history__empty">
+        <h2>Aucune commande pour le moment</h2>
+        <p>Vos prochaines commandes apparaîtront ici.</p>
+        <a class="history__action" routerLink="/restaurant">Passer une commande</a>
+      </section>
+    } @else {
+      <section class="history__list" aria-label="Vos commandes">
+        @for (commande of commandes(); track commande.id) {
+          <article class="order-card">
+            <header class="order-card__header">
+              <div>
+                <p class="order-card__label">Commande n°{{ commande.id }}</p>
+                <time>{{ formatDate(commande.dateCreation) }}</time>
+              </div>
+              <span class="order-status" [attr.data-status]="commande.etat">
+                {{ libelleStatut(commande.etat) }}
+              </span>
+            </header>
+            <div class="order-card__details">
+              <span>{{ libelleMode(commande.modeCommande) }}</span>
+              <strong>{{ formatPrix(commande.montantTotal) }}</strong>
+            </div>
+            @if (commande.etat !== 'PAYEE' && commande.etat !== 'ANNULEE') {
+              <a class="order-card__payment" [routerLink]="['/paiement', commande.id]">
+                Consulter le paiement <span aria-hidden="true">→</span>
+              </a>
+            }
+          </article>
+        }
+      </section>
+    }
+  </section>
+</main>

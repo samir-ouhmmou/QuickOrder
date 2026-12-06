@@ -37,6 +37,11 @@
         <a class="navbar__link" routerLink="/gerant" (click)="closeMenu()">Gestion</a>
       }
 
+      @if (auth.getToken() && auth.currentRole() === 'CLIENT') {
+        <a class="navbar__link" routerLink="/client/historique" (click)="closeMenu()">Mes commandes</a>
+        <a class="navbar__link" routerLink="/client/profil" (click)="closeMenu()">Mon profil</a>
+      }
+
       <a class="btn btn-accent" routerLink="/login" fragment="contact" >Se connecter</a>
     </nav>
   </div>

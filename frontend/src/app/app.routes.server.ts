@@ -6,6 +6,18 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client
   },
   {
+    path: 'paiement/:commandeId',
+    renderMode: RenderMode.Client
+  },
+  {
+    path: 'client/historique',
+    renderMode: RenderMode.Client
+  },
+  {
+    path: 'client/profil',
+    renderMode: RenderMode.Client
+  },
+  {
     path: 'auth/callback',
     renderMode: RenderMode.Client
   },
@@ -16,6 +28,10 @@ export const serverRoutes: ServerRoute[] = [
   {
     path: 'plats/:categoryId',
     renderMode: RenderMode.Server
+  },
+  {
+    path: 'plat/:id',
+    renderMode: RenderMode.Client
   },
   {
     path: '**',

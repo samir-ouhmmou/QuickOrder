@@ -25,6 +25,10 @@ public class Commande {
     @Enumerated(EnumType.STRING)
     private EtatCommande etat;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "mode_commande")
+    private ModeCommande modeCommande;
+
     private BigDecimal montantTotal;
     private String commentaire;
 

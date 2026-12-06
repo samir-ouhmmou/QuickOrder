@@ -10,13 +10,31 @@
 
 ## 🚀 Démarrage local
 
-Prérequis : Docker, Java 25 et Node.js.
+Prérequis : Docker, Java 21 ou plus récent et Node.js.
 
 1. Démarrer PostgreSQL depuis la racine du projet : `docker compose up -d postgres`
-2. Dans `backend`, lancer l'API : `.\mvnw.cmd spring-boot:run` (port `8081`)
-3. Dans `frontend`, installer les dépendances si nécessaire avec `npm.cmd install`, puis lancer `npm.cmd start` (port `4200`)
+2. Dans un terminal PowerShell, démarrer l'API (port `8081`) :
+   ```powershell
+   Set-Location backend
+   $bytes = New-Object byte[] 32
+   $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+   $rng.GetBytes($bytes)
+   $rng.Dispose()
+   $env:JWT_SECRET = [Convert]::ToBase64String($bytes)
+   .\mvnw.cmd spring-boot:run
+   ```
+   Cette clé temporaire est générée pour le développement local. Pour les autres environnements,
+   définir `JWT_SECRET` avec une clé Base64 sécurisée.
+3. Dans un second terminal PowerShell, installer les dépendances frontend si nécessaire, puis démarrer Angular (port `4200`) :
+   ```powershell
+   Set-Location frontend
+   npm.cmd install
+   npm.cmd start
+   ```
 
-Les paramètres PostgreSQL locaux correspondent au service défini dans `docker-compose.yml`. Ils peuvent être remplacés avec `DB_URL`, `DB_USERNAME` et `DB_PASSWORD`. Définir `JWT_SECRET` avec une clé Base64 sécurisée hors développement local.
+Les paramètres PostgreSQL locaux correspondent au service défini dans `docker-compose.yml`. Ils peuvent être remplacés avec `DB_URL`, `DB_USERNAME` et `DB_PASSWORD`.
+
+Le profil `dev` est utilisé par défaut en local. Au premier démarrage, il crée de façon idempotente dix comptes clients de test et quinze tables (dix tables de 2 places et cinq tables familiales de 6 places). Les comptes utilisent le mot de passe `prenom@123`; leurs mots de passe sont stockés hachés. Les identifiants de test sont `amine.elamrani@quickorder.test`, `youssef.bennani@quickorder.test`, `salma.alaoui@quickorder.test`, `imane.berrada@quickorder.test`, `hamza.idrissi@quickorder.test`, `fatima.zahra@quickorder.test`, `omar.mansouri@quickorder.test`, `sara.chraibi@quickorder.test`, `mehdi.lahlou@quickorder.test` et `ghita.tazi@quickorder.test`. Les données existantes ne sont pas remplacées. En production, définir explicitement `SPRING_PROFILES_ACTIVE=prod` pour désactiver ces données de démonstration.
 
 Pour créer le compte gérant au prochain démarrage du backend, définir `MANAGER_EMAIL`, `MANAGER_PASSWORD`, `MANAGER_FIRST_NAME` et `MANAGER_LAST_NAME` dans l'environnement du backend. Le mot de passe est enregistré sous forme hachée. Ces valeurs ne doivent pas être ajoutées au dépôt. Si l'adresse correspond déjà à un compte gérant, l'initialiseur ne modifie pas son mot de passe.
 

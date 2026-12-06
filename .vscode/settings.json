@@ -1,4 +1,4 @@
-﻿{
+{
   "java.configuration.updateBuildConfiguration": "interactive",
   "java.compile.nullAnalysis.mode": "automatic",
   "sqltools.connections": [
@@ -9,6 +9,17 @@
       "port": 5432,
       "database": "quikorder",
       "username": "postgres",
+      "password": "quikorder"
+    },
+    {
+      "ssh": "Disabled",
+      "previewLimit": 50,
+      "server": "localhost",
+      "port": 5434,
+      "driver": "PostgreSQL",
+      "name": "quikorder_1",
+      "database": "quikorder",
+      "username": "quikorder",
       "password": "quikorder"
     }
   ]

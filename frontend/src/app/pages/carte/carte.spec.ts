@@ -3,6 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { Carte } from './carte';
+import { vi } from 'vitest';
 
 describe('Carte', () => {
   let component: Carte;
@@ -22,16 +23,10 @@ describe('Carte', () => {
 
   afterEach(() => {
     httpMock.verify();
+    vi.restoreAllMocks();
   });
 
-  it('should create', () => {
-    fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/category').flush([]);
-
-    expect(component).toBeTruthy();
-  });
-
-  it('loads category cards from the backend DTO', async () => {
+  function loadCatalogue(): void {
     fixture.detectChanges();
     httpMock.expectOne('http://localhost:8081/api/category').flush([
       {
@@ -40,22 +35,88 @@ describe('Carte', () => {
         description: 'Nos tajines maison',
         active: true,
         disponible: true,
-        nombresPlats: 3,
+        nombresPlats: 2,
+        imageUrl: null,
+      },
+      {
+        id: 8,
+        nom: 'Desserts',
+        description: null,
+        active: true,
+        disponible: true,
+        nombresPlats: 1,
+        imageUrl: null,
       },
     ]);
+    httpMock.expectOne('http://localhost:8081/api/plats').flush([
+      {
+        id: 12,
+        nom: 'Tajine de poulet',
+        description: 'Poulet aux olives',
+        prix: 85,
+        disponible: true,
+        categorieId: 7,
+        imageUrl: null,
+      },
+      {
+        id: 13,
+        nom: 'Tajine indisponible',
+        description: null,
+        prix: 70,
+        disponible: false,
+        categorieId: 7,
+        imageUrl: null,
+      },
+      {
+        id: 14,
+        nom: 'Thé à la menthe',
+        description: 'Thé frais',
+        prix: 15,
+        disponible: true,
+        categorieId: 8,
+        imageUrl: null,
+      },
+    ]);
+  }
+
+  it('loads categories and only displays available dishes', async () => {
+    loadCatalogue();
     await fixture.whenStable();
-    expect(component.loading()).toBe(false);
     fixture.detectChanges();
 
+    expect(component).toBeTruthy();
+    expect(component.loading()).toBe(false);
     expect(fixture.nativeElement.textContent).toContain('Tajines');
-    expect(fixture.nativeElement.textContent).toContain('3 plats');
-    expect(fixture.nativeElement.textContent).toContain('Nos tajines maison');
-    expect(fixture.nativeElement.querySelector('.card')?.getAttribute('href')).toBe('/plats/7?category=Tajines');
+    expect(fixture.nativeElement.textContent).toContain('Tajine de poulet');
+    expect(fixture.nativeElement.textContent).toContain('Thé à la menthe');
+    expect(fixture.nativeElement.textContent).not.toContain('Tajine indisponible');
+    expect(fixture.nativeElement.querySelector('.dish-card img').getAttribute('src')).toBe(
+      '/images/plats/tajine.avif',
+    );
+    expect(fixture.nativeElement.querySelector('.dish-details').getAttribute('href')).toBe(
+      '/plat/12',
+    );
+    expect(fixture.nativeElement.querySelector('.menu-cta').getAttribute('href')).toBe('/restaurant');
   });
 
-  it('shows an error when the categories cannot be loaded', async () => {
+  it('searches accent-insensitively and filters by category', async () => {
+    loadCatalogue();
+    await fixture.whenStable();
+
+    component.searchTerm.set('the a la menthe');
+    expect(component.filteredPlats().map((plat) => plat.id)).toEqual([14]);
+
+    component.searchTerm.set('');
+    component.selectCategory(7);
+    expect(component.filteredPlats().map((plat) => plat.id)).toEqual([12]);
+  });
+
+  it('shows an error when the catalogue cannot be loaded', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/category').error(new ProgressEvent('error'));
+    const categoriesRequest = httpMock.expectOne('http://localhost:8081/api/category');
+    httpMock.expectOne('http://localhost:8081/api/plats').flush([]);
+    categoriesRequest.error(new ProgressEvent('error'));
     await fixture.whenStable();
     expect(component.errorMessage()).toBeTruthy();
     fixture.detectChanges();

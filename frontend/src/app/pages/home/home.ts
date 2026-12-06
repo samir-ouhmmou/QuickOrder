@@ -49,10 +49,10 @@ export class Home {
   ];
 
   readonly gallery: GalleryImage[] = [
-    { src: '/images/plats/tajine.png', alt: 'Moroccan tajine served at the table', title: 'Slow-cooked tajine' },
-    { src: '/images/plats/pastilla.png', alt: 'Golden Moroccan pastilla', title: 'Golden pastilla' },
-    { src: '/images/plats/conscous.png', alt: 'A traditional couscous dish', title: 'Friday couscous' },
-    { src: '/images/plats/na3na3.png', alt: 'Fresh mint tea', title: 'Mint tea' },
+    { src: '/images/plats/tajine.avif', alt: 'Moroccan tajine served at the table', title: 'Slow-cooked tajine' },
+    { src: '/images/plats/pastilla.avif', alt: 'Golden Moroccan pastilla', title: 'Golden pastilla' },
+    { src: '/images/plats/conscous.avif', alt: 'A traditional couscous dish', title: 'Friday couscous' },
+    { src: '/images/plats/na3na3.avif', alt: 'Fresh mint tea', title: 'Mint tea' },
   ];
 
   readonly testimonials: Testimonial[] = [

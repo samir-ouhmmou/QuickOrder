@@ -12,10 +12,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/commande")
@@ -32,23 +35,41 @@ public class CommandeController {
         if (commande == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La commande est obligatoire.");
         }
+        Client client = clientConnecte(authentication, "Seul un client peut créer une commande.");
+        commande.setClient(client);
+        Commande commandeCreee = commandeService.creerCommande(commande);
+        return ResponseEntity.status(HttpStatus.CREATED).body(toResponse(commandeCreee));
+    }
+
+    @GetMapping("/mes-commandes")
+    public ResponseEntity<List<CommandeResponseDto>> consulterHistorique(Authentication authentication) {
+        Client client = clientConnecte(authentication, "Seul un client peut consulter ses commandes.");
+        return ResponseEntity.ok(commandeService.consulterCommandesParUtilisateur(client.getId())
+                .stream()
+                .map(this::toResponse)
+                .toList());
+    }
+
+    private Client clientConnecte(Authentication authentication, String messageAccesRefuse) {
         if (authentication == null || !authentication.isAuthenticated()) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Veuillez vous connecter pour commander.");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Veuillez vous connecter pour continuer.");
         }
 
         Utilisateur utilisateur = utilisateurRepo.findByEmail(authentication.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Utilisateur introuvable."));
         if (!(utilisateur instanceof Client client) || client.getRole() != Role.CLIENT) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Seul un client peut créer une commande.");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, messageAccesRefuse);
         }
+        return client;
+    }
 
-        commande.setClient(client);
-        Commande commandeCreee = commandeService.creerCommande(commande);
-        return ResponseEntity.status(HttpStatus.CREATED).body(new CommandeResponseDto(
-                commandeCreee.getId(),
-                commandeCreee.getDateCreation(),
-                commandeCreee.getEtat(),
-                commandeCreee.getMontantTotal()
-        ));
+    private CommandeResponseDto toResponse(Commande commande) {
+        return new CommandeResponseDto(
+                commande.getId(),
+                commande.getDateCreation(),
+                commande.getEtat(),
+                commande.getModeCommande(),
+                commande.getMontantTotal()
+        );
     }
 }

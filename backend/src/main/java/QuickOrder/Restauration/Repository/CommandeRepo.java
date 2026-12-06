@@ -13,7 +13,7 @@ import java.util.List;
 
 @Repository
 public interface CommandeRepo extends JpaRepository<Commande,Long> {
-    List<Commande> findByClient_Id(Long clientId);
+    List<Commande> findByClient_IdOrderByDateCreationDesc(Long clientId);
     long countByEtat(EtatCommande etat);
     long countByDateCreationGreaterThanEqualAndDateCreationLessThan(
             LocalDateTime debut,

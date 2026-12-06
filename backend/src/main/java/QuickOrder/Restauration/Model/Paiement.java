@@ -39,11 +39,6 @@ public class Paiement {
     @JoinColumn(name = "commande_id", nullable = false)
     private Commande commande;
 
-    public void enregistrer() {
-        datePaiement = LocalDateTime.now();
-        etat = EtatPaiement.ACCEPTE;
-    }
-
     public void rembourser() {
         if (etat != EtatPaiement.ACCEPTE) {
             throw new IllegalStateException(

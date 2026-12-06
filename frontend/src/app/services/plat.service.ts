@@ -28,6 +28,10 @@ export class PlatService {
     return this.http.get<PlatDto[]>(this.apiUrl);
   }
 
+  getPlatById(id: number): Observable<PlatDto> {
+    return this.http.get<PlatDto>(`${this.apiUrl}/${id}`);
+  }
+
   createPlat(plat: PlatRequest): Observable<PlatDto> {
     return this.http.post<PlatDto>(this.apiUrl, plat);
   }

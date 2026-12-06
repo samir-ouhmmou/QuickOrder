@@ -43,7 +43,7 @@ describe('Plats', () => {
 
   it('loads and displays plats for the selected category', async () => {
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/plats?categoryId=7').flush([
+    httpMock.expectOne('http://localhost:8081/api/plats/categorie/7').flush([
       {
         id: 12,
         nom: 'Tajine de poulet',
@@ -59,7 +59,7 @@ describe('Plats', () => {
     expect(fixture.nativeElement.textContent).toContain('Tajine de poulet');
     expect(fixture.nativeElement.textContent).toContain('85 MAD');
     expect(fixture.nativeElement.querySelector('.dish-card img').getAttribute('src')).toBe(
-      'images/plats/tajine.png',
+      '/images/plats/tajine.avif',
     );
     expect(fixture.nativeElement.querySelector('.dish-card img').getAttribute('alt')).toBe(
       'Tajine de poulet',
@@ -68,21 +68,24 @@ describe('Plats', () => {
 
   it('selects a matching dish image and uses a fallback for other dishes', () => {
     expect(fixture.componentInstance.imageFor('Couscous marocain')).toBe(
-      'images/plats/conscous.png',
+      '/images/plats/conscous.avif',
     );
     expect(fixture.componentInstance.imageFor('Thé à la menthe')).toBe(
-      'images/plats/na3na3.png',
+      '/images/plats/na3na3.avif',
     );
     expect(fixture.componentInstance.imageFor('Briouates au fromage')).toBe(
-      'images/plats/pastilla.png',
+      '/images/plats/pastilla.avif',
     );
-    expect(fixture.componentInstance.imageFor('Salade marocaine')).toBe('images/hero.jpg');
+    expect(fixture.componentInstance.imageFor('Plat personnalisé', '/images/plat-personnalise.jpg')).toBe(
+      '/images/plat-personnalise.jpg',
+    );
+    expect(fixture.componentInstance.imageFor('Salade marocaine')).toBe('/images/hero.jpg');
   });
 
   it('adds an available dish to the cart and updates its count', async () => {
     sessionStorage.setItem('quickorder_token', 'test-token');
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/plats?categoryId=7').flush([
+    httpMock.expectOne('http://localhost:8081/api/plats/categorie/7').flush([
       {
         id: 12,
         nom: 'Tajine de poulet',
@@ -103,7 +106,7 @@ describe('Plats', () => {
 
   it('requires login before adding a dish and returns to the category after login', async () => {
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/plats?categoryId=7').flush([
+    httpMock.expectOne('http://localhost:8081/api/plats/categorie/7').flush([
       {
         id: 12,
         nom: 'Tajine de poulet',

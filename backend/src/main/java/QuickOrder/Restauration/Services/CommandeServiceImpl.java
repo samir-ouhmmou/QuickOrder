@@ -4,6 +4,7 @@ import QuickOrder.Restauration.Model.Client;
 import QuickOrder.Restauration.Model.Commande;
 import QuickOrder.Restauration.Model.EtatCommande;
 import QuickOrder.Restauration.Model.LigneCommande;
+import QuickOrder.Restauration.Model.ModeCommande;
 import QuickOrder.Restauration.Model.TableRestaurant;
 import QuickOrder.Restauration.Repository.ClientRepo;
 import QuickOrder.Restauration.Repository.CommandeRepo;
@@ -33,6 +34,20 @@ public class CommandeServiceImpl implements CommandeService {
         }
 
         List<LigneCommande> lignesCommande = commande.getLigneCommandes();
+        if (commande.getModeCommande() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le mode de commande est obligatoire.");
+        }
+        if (lignesCommande == null || lignesCommande.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La commande doit contenir au moins un plat.");
+        }
+        if (commande.getModeCommande() == ModeCommande.SUR_PLACE
+                && (commande.getTableRestaurant() == null || commande.getTableRestaurant().getId() == null)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Une table est obligatoire pour manger sur place.");
+        }
+        if (commande.getModeCommande() == ModeCommande.A_EMPORTER && commande.getTableRestaurant() != null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Une commande à emporter ne peut pas réserver de table.");
+        }
+
         commande.setId(null);
         commande.setLigneCommandes(null);
         commande.setMontantTotal(BigDecimal.ZERO);
@@ -92,7 +107,7 @@ public class CommandeServiceImpl implements CommandeService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "L'identifiant de l'utilisateur est obligatoire.");
         }
         verifierInformationsClient(utilisateurId);
-        return commandeRepo.findByClient_Id(utilisateurId);
+        return commandeRepo.findByClient_IdOrderByDateCreationDesc(utilisateurId);
     }
 
     @Override
