@@ -1,0 +1,63 @@
+<section class="tables-feature" aria-label="Gestion des tables">
+  @if (feedback(); as notice) {
+    <div class="table-notice" [class.table-notice--error]="notice.kind === 'error'" role="status">
+      <span>{{ notice.text }}</span>
+      <button type="button" (click)="feedback.set(null)" aria-label="Fermer">×</button>
+    </div>
+  }
+
+  <div class="table-summary">
+    <article><span class="dot dot--free"></span><div><p>Libres</p><strong>{{ counts().libre }}</strong></div></article>
+    <article><span class="dot dot--busy"></span><div><p>Occupées</p><strong>{{ counts().occupee }}</strong></div></article>
+    <article><span class="dot dot--reserved"></span><div><p>Réservées</p><strong>{{ counts().reservee }}</strong></div></article>
+  </div>
+
+  <div class="table-toolbar">
+    <label class="table-search">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" placeholder="Rechercher une table..." [value]="search()" (input)="search.set($any($event.target).value)" />
+    </label>
+    <label class="table-filter">
+      <span class="sr-only">Filtrer par état</span>
+      <select [value]="stateFilter()" (change)="stateFilter.set($any($event.target).value)">
+        <option value="">Tous les états</option>
+        <option value="LIBRE">Libre</option>
+        <option value="OCCUPEE">Occupée</option>
+        <option value="RESERVEE">Réservée</option>
+      </select>
+    </label>
+  </div>
+
+  @if (loading()) {
+    <p class="tables-empty">Chargement des tables…</p>
+  } @else if (filteredTables().length === 0) {
+    <div class="tables-empty">
+      <strong>Aucune table trouvée</strong>
+      <span>Modifiez la recherche ou le filtre d’état.</span>
+    </div>
+  } @else {
+    <div class="table-grid">
+      @for (table of filteredTables(); track table.id) {
+        <article class="table-card" [class.table-card--occupied]="table.etat === 'OCCUPEE'" [class.table-card--reserved]="table.etat === 'RESERVEE'">
+          <div class="table-number" aria-hidden="true">{{ table.numero }}</div>
+          <div class="table-info">
+            <h2>Table {{ table.numero }}</h2>
+            <p>{{ table.capacite }} place{{ table.capacite === 1 ? '' : 's' }}</p>
+          </div>
+          <label class="state-control">
+            <span>État</span>
+            <select
+              [value]="table.etat"
+              [disabled]="updatingId() === table.id"
+              (change)="updateEtat(table, $event)"
+            >
+              <option value="LIBRE">Libre</option>
+              <option value="OCCUPEE">Occupée</option>
+              <option value="RESERVEE">Réservée</option>
+            </select>
+          </label>
+        </article>
+      }
+    </div>
+  }
+</section>

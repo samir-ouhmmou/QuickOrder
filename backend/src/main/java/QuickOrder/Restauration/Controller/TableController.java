@@ -19,7 +19,7 @@ public class TableController {
     @GetMapping("/disponibles")
     public List<TableRestaurantDto> getTablesDisponibles() {
         return tableRestaurantRepo.findByEtat(Etat.LIBRE).stream()
-                .map(table -> new TableRestaurantDto(table.getId(), table.getNumero(), table.getCapacite()))
+                .map(table -> new TableRestaurantDto(table.getId(), table.getNumero(), table.getCapacite(), Etat.LIBRE))
                 .toList();
     }
 }

@@ -61,6 +61,8 @@ public class SecurityConfig {
                                 .requestMatchers(
                                         HttpMethod.DELETE, "/api/category/**", "/api/plats/**"
                                 ).hasAnyRole("ADMIN", "GERANT")
+                                .requestMatchers(HttpMethod.GET, "/api/gerant/tables").hasAnyRole("ADMIN", "GERANT")
+                                .requestMatchers(HttpMethod.PATCH, "/api/gerant/tables/**").hasAnyRole("ADMIN", "GERANT")
                                 .anyRequest().authenticated()
                 )
                 .formLogin(form->form.disable())

@@ -22,7 +22,7 @@ public class TableRestaurant {
     private int capacite;
 
     @Enumerated(EnumType.STRING)
-    private Etat etat;
+    private Etat etat = Etat.LIBRE;
 
     @OneToMany(mappedBy = "tableRestaurant")
     private List<Commande> commandes;
