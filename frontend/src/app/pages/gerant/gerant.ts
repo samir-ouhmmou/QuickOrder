@@ -4,15 +4,16 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CategoryDto, CategoryRequest, CategoryService } from '../../services/category.service';
 import { PlatDto, PlatRequest, PlatService } from '../../services/plat.service';
+import { GerantTables } from '../../features/gerant/tables/tables';
 
-type ManagerSection = 'categories' | 'plats';
+type ManagerSection = 'categories' | 'plats' | 'tables';
 type Feedback = { kind: 'success' | 'error'; text: string };
 type PendingDelete = { kind: ManagerSection; id: number; name: string };
 
 @Component({
   selector: 'app-gerant',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, GerantTables],
   templateUrl: './gerant.html',
   styleUrl: './gerant.css',
 })

@@ -43,31 +43,38 @@
           <button type="button" role="tab" [attr.aria-selected]="section() === 'plats'" [class.active]="section() === 'plats'" (click)="switchSection('plats')">
             Plats <span>{{ plats().length }}</span>
           </button>
+          <button type="button" role="tab" [attr.aria-selected]="section() === 'tables'" [class.active]="section() === 'tables'" (click)="switchSection('tables')">
+            Tables
+          </button>
         </div>
-        <button class="primary-button" type="button" (click)="section() === 'categories' ? openNewCategory() : openNewPlat()">
-          <span aria-hidden="true">＋</span>
-          {{ section() === 'categories' ? 'Nouvelle catégorie' : 'Nouveau plat' }}
-        </button>
-      </div>
-
-      <div class="list-toolbar">
-        <label class="search-field">
-          <span class="sr-only">Rechercher</span>
-          <span aria-hidden="true">⌕</span>
-          <input type="search" placeholder="Rechercher par nom ou description..." [value]="search()" (input)="search.set($any($event.target).value)" />
-        </label>
-        @if (section() === 'plats') {
-          <label class="filter-field">
-            <span class="sr-only">Filtrer par catégorie</span>
-            <select [value]="categoryFilter() ?? ''" (change)="categoryFilter.set($any($event.target).value ? +$any($event.target).value : null)">
-              <option value="">Toutes les catégories</option>
-              @for (category of categories(); track category.id) {
-                <option [value]="category.id">{{ category.nom }}</option>
-              }
-            </select>
-          </label>
+        @if (section() !== 'tables') {
+          <button class="primary-button" type="button" (click)="section() === 'categories' ? openNewCategory() : openNewPlat()">
+            <span aria-hidden="true">＋</span>
+            {{ section() === 'categories' ? 'Nouvelle catégorie' : 'Nouveau plat' }}
+          </button>
         }
       </div>
+
+      @if (section() !== 'tables') {
+        <div class="list-toolbar">
+          <label class="search-field">
+            <span class="sr-only">Rechercher</span>
+            <span aria-hidden="true">⌕</span>
+            <input type="search" placeholder="Rechercher par nom ou description..." [value]="search()" (input)="search.set($any($event.target).value)" />
+          </label>
+          @if (section() === 'plats') {
+            <label class="filter-field">
+              <span class="sr-only">Filtrer par catégorie</span>
+              <select [value]="categoryFilter() ?? ''" (change)="categoryFilter.set($any($event.target).value ? +$any($event.target).value : null)">
+                <option value="">Toutes les catégories</option>
+                @for (category of categories(); track category.id) {
+                  <option [value]="category.id">{{ category.nom }}</option>
+                }
+              </select>
+            </label>
+          }
+        </div>
+      }
 
       @if (section() === 'categories') {
         <section class="catalog-list" role="tabpanel" aria-label="Liste des catégories">
@@ -96,7 +103,7 @@
             }
           }
         </section>
-      } @else {
+      } @else if (section() === 'plats') {
         <section class="catalog-list" role="tabpanel" aria-label="Liste des plats">
           @if (loadingPlats() || loadingCategories()) {
             <p class="empty-state">Chargement des plats…</p>
@@ -124,6 +131,8 @@
             }
           }
         </section>
+      } @else {
+        <app-gerant-tables></app-gerant-tables>
       }
     </section>
   </div>

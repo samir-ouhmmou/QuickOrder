@@ -51,6 +51,18 @@ public class SecurityConfig {
                                         "/api/category", "/api/category/**",
                                         "/api/plats", "/api/plats/**"
                                 ).permitAll()
+                                .requestMatchers(
+                                        HttpMethod.POST, "/api/category", "/api/category/**",
+                                        "/api/plats", "/api/plats/**"
+                                ).hasAnyRole("ADMIN", "GERANT")
+                                .requestMatchers(
+                                        HttpMethod.PUT, "/api/category/**", "/api/plats/**"
+                                ).hasAnyRole("ADMIN", "GERANT")
+                                .requestMatchers(
+                                        HttpMethod.DELETE, "/api/category/**", "/api/plats/**"
+                                ).hasAnyRole("ADMIN", "GERANT")
+                                .requestMatchers(HttpMethod.GET, "/api/gerant/tables").hasAnyRole("ADMIN", "GERANT")
+                                .requestMatchers(HttpMethod.PATCH, "/api/gerant/tables/**").hasAnyRole("ADMIN", "GERANT")
                                 .anyRequest().authenticated()
                 )
                 .formLogin(form->form.disable())
