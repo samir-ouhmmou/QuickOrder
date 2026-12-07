@@ -1,0 +1,167 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  padding: 7rem 0 5rem;
+  background:
+    linear-gradient(rgba(26, 20, 16, 0.9), rgba(26, 20, 16, 0.97)),
+    url('/images/hero.jpg') center / cover fixed no-repeat;
+}
+
+.history__back {
+  display: inline-block;
+  margin-bottom: 2rem;
+  color: var(--color-primary);
+  font-weight: 700;
+}
+
+.history__header {
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  margin-bottom: 0.8rem;
+  color: var(--color-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.history__header h1 {
+  margin-bottom: 0.8rem;
+  font-family: var(--font-title);
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  line-height: 1.12;
+}
+
+.history__header h1 span {
+  color: var(--color-primary);
+}
+
+.history__header > p:last-child,
+.history__message,
+.order-card time {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.history__list {
+  display: grid;
+  gap: 1rem;
+}
+
+.order-card,
+.history__empty {
+  padding: 1.3rem 1.5rem;
+  border: 1px solid rgba(217, 130, 75, 0.28);
+  border-radius: 12px;
+  background: #241b15;
+}
+
+.order-card__header,
+.order-card__details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.order-card__header {
+  margin-bottom: 1.1rem;
+}
+
+.order-card__label {
+  margin-bottom: 0.25rem;
+  font-family: var(--font-title);
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.order-card time {
+  font-size: 0.84rem;
+}
+
+.order-status {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid rgba(217, 130, 75, 0.4);
+  border-radius: 999px;
+  color: var(--color-primary);
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.order-status[data-status='ANNULEE'] {
+  border-color: rgba(255, 170, 160, 0.45);
+  color: #ffaaa0;
+}
+
+.order-status[data-status='PAYEE'],
+.order-status[data-status='SERVIE'] {
+  border-color: rgba(116, 190, 133, 0.45);
+  color: #a4e0b0;
+}
+
+.order-card__details {
+  padding-top: 0.9rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.order-card__details strong {
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.order-card__payment {
+  display: inline-flex;
+  gap: 0.4rem;
+  margin-top: 1rem;
+  color: var(--color-primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.history__empty {
+  text-align: center;
+}
+
+.history__empty h2 {
+  margin-bottom: 0.55rem;
+  font-family: var(--font-title);
+}
+
+.history__empty p,
+.history__error {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.history__action {
+  display: inline-flex;
+  margin-top: 1.2rem;
+  padding: 0.7rem 1rem;
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: var(--color-light);
+  font-weight: 700;
+}
+
+.history__error {
+  color: #ffb4a9;
+}
+
+.history__back:focus-visible,
+.order-card__payment:focus-visible,
+.history__action:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .order-card {
+    padding: 1rem;
+  }
+
+  .order-card__header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

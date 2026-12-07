@@ -26,12 +26,12 @@ export class AdminLayout {
   // Ajoute une ligne ici quand tu crées une nouvelle page
   readonly items: NavItem[] = [
     { label: 'Tableau de bord', path: '/admin/dashboard' },
-    { label: 'Commandes', path: '/admin/commandes' },
+   // { label: 'Commandes', path: '/admin/commandes' },
     // { label: 'Catégories', path: '/admin/categories' },
     // { label: 'Plats', path: '/admin/plats' },
-    // { label: 'Clients', path: '/admin/clients' },
+     { label: 'Clients', path: '/admin/clients' },
     // { label: 'Avis', path: '/admin/avis' },
-    // { label: 'Utilisateurs', path: '/admin/utilisateurs', adminOnly: true },
+    //{ label: 'Utilisateurs', path: '/admin/utilisateurs', adminOnly: true },
     // { label: 'Paramètres', path: '/admin/parametres', adminOnly: true },
   ];
 

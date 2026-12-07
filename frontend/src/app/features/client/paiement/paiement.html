@@ -1,0 +1,89 @@
+<main class="payment-page">
+  <section class="payment container">
+    <a class="payment__back" routerLink="/restaurant">← Retour à la commande</a>
+
+    <header class="payment__header">
+      <p class="eyebrow">Dar Dmana · Paiement</p>
+      <h1>Finaliser le <span>paiement</span></h1>
+      <p>Choisissez le mode souhaité et vérifiez le statut de votre paiement.</p>
+    </header>
+
+    @if (loading()) {
+      <p class="payment__message" role="status">Chargement de la commande…</p>
+    } @else if (errorMessage() && !commande()) {
+      <p class="payment__error" role="alert">{{ errorMessage() }}</p>
+    } @else if (commande(); as order) {
+      <section class="payment-card" aria-labelledby="order-title">
+        <div class="order-info">
+          <div>
+            <p class="eyebrow">Récapitulatif</p>
+            <h2 id="order-title">Commande n°{{ order.commandeId }}</h2>
+          </div>
+          <strong class="order-total">{{ formatPrix(order.montantTotal) }}</strong>
+        </div>
+
+        @if (order.paiement; as payment) {
+          <p class="payment__status" role="status">
+            {{ libelleStatut(payment.etat) }} · {{ libelleMode(payment.mode) }}
+          </p>
+        } @else {
+          <p class="payment__status payment__status--pending" role="status">
+            Aucun paiement n’a encore été enregistré.
+          </p>
+        }
+
+        @if (!paiementAccepte() && order.etatCommande !== 'ANNULEE' && order.etatCommande !== 'PAYEE') {
+          <fieldset class="payment-methods">
+            <legend>Mode de paiement</legend>
+            <label>
+              <input
+                type="radio"
+                name="modePaiement"
+                [checked]="mode() === 'ESPECES'"
+                (change)="choisirMode('ESPECES')"
+              />
+              <span>
+                <strong>Espèces</strong>
+                <small>À régler auprès du restaurant.</small>
+              </span>
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="modePaiement"
+                [checked]="mode() === 'CARTE'"
+                (change)="choisirMode('CARTE')"
+              />
+              <span>
+                <strong>Carte bancaire</strong>
+                <small>Mode enregistré uniquement, sans débit en ligne.</small>
+              </span>
+            </label>
+          </fieldset>
+
+          <p class="payment__notice" role="note">
+            Aucun paiement réel n’est effectué ici. Le paiement par carte nécessite l’intégration
+            d’un prestataire et reste en attente tant qu’il n’a pas été confirmé.
+          </p>
+
+          <button
+            class="payment__submit"
+            type="button"
+            [disabled]="saving()"
+            (click)="enregistrerPaiement()"
+          >
+            {{ saving() ? 'Enregistrement…' : 'Enregistrer le mode de paiement' }}
+          </button>
+        } @else if (order.etatCommande === 'ANNULEE') {
+          <p class="payment__error" role="alert">Cette commande a été annulée.</p>
+        } @else if (order.etatCommande === 'PAYEE') {
+          <p class="payment__status" role="status">Cette commande est déjà marquée comme payée.</p>
+        }
+
+        @if (errorMessage() && commande()) {
+          <p class="payment__error" role="alert">{{ errorMessage() }}</p>
+        }
+      </section>
+    }
+  </section>
+</main>

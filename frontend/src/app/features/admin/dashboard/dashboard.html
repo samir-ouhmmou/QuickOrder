@@ -1,64 +1,135 @@
-<app-page-header eyebrow="Espace Admin" [title]="'Bonjour, ' + firstName"
-                 subtitle="Voici l'activité de Dar Dmana aujourd'hui." />
+<app-page-header
+  eyebrow="Espace Admin"
+  [title]="'Bonjour, ' + firstName"
+  subtitle="Voici l'activité de Dar Dmana aujourd'hui."
+/>
 
 @if (loading()) {
-<p class="note" role="status">Chargement des statistiques…</p>
-} @else if (error()) {
+<p class="note" role="status">Chargement du Dashboard...</p>
+}
+@else if (error()) {
 <div class="card">
-  <p class="err">Impossible de charger les statistiques.</p>
-  <button class="btn" type="button" (click)="loadStats()">Réessayer</button>
+  <p class="err">Impossible de charger les données du Dashboard.</p>
+  <button class="btn" type="button" (click)="loadDashboard()">
+    Réessayer
+  </button>
 </div>
-} @else if (stats(); as s) {
+}
+@else {
+
+<!-- STATISTIQUES GÉNÉRALES -->
+@if (stats(); as s) {
 <section class="kpis">
   <app-stat-card label="Total commandes" [value]="s.totalCommandes" />
-  <app-stat-card label="En attente" [value]="s.commandesEnAttente" hint="À traiter" />
+
+  <app-stat-card
+    label="En attente"
+    [value]="s.commandesEnAttente"
+    hint="À traiter"
+  />
+
   <app-stat-card label="Clients" [value]="s.totalClients" />
+
   <app-stat-card label="Plats" [value]="s.totalPlats" />
-  <app-stat-card label="Chiffre d'affaires"
-                 [value]="(s.chiffreAffaires | currency:'MAD':'symbol':'1.0-2') ?? ''" />
+
+  <app-stat-card
+    label="Chiffre d'affaires"
+    [value]="(s.chiffreAffaires | currency:'MAD':'symbol':'1.0-2') ?? ''"
+  />
 </section>
 }
 
+<!-- GRAPHIQUE ET PLATS POPULAIRES -->
 <section class="row">
+
+  <!-- ÉVOLUTION DES COMMANDES -->
   <div class="card">
     <p class="eyebrow">30 derniers jours</p>
-    <h2>Commandes</h2>
-    <div class="chart" role="img" aria-label="Graphique des commandes">
-      @for (h of chart; track $index) {
-      <span class="bar" [style.height.px]="h" [attr.title]="h + ' commandes'"></span>
+    <h2>Évolution des commandes</h2>
+
+    @if (evolution().length > 0) {
+    <div class="chart" role="img" aria-label="Évolution quotidienne des commandes">
+      @for (item of evolution(); track item.date) {
+      <span
+        class="bar"
+        [style.height.px]="barHeight(item.nombreCommandes)"
+        [attr.title]="item.date + ' : ' + item.nombreCommandes + ' commandes'"
+      ></span>
       }
     </div>
-    <p class="note">Données d'exemple.</p>
-  </div>
-
-  <div class="card">
-    <p class="eyebrow">Top du mois</p>
-    <h2>Plats les plus demandés</h2>
-    @for (p of topPlats; track p.name) {
-    <div class="dish">
-      <span class="dish__name">{{ p.name }}</span>
-      <div class="trk"><div class="fill" [style.width.%]="p.pct"></div></div>
-    </div>
+    } @else {
+    <p class="note">Aucune donnée disponible.</p>
     }
   </div>
+
+  <!-- PLATS POPULAIRES -->
+  <div class="card">
+    <p class="eyebrow">Top 5</p>
+    <h2>Plats les plus demandés</h2>
+
+    @if (topPlats().length > 0) {
+    @for (p of topPlats(); track p.id) {
+    <div class="dish">
+      <div class="dish__info">
+        <span class="dish__name">{{ p.nom }}</span>
+        <span>{{ p.nombreCommandes }} unités</span>
+      </div>
+
+      <div class="trk">
+        <div
+          class="fill"
+          [style.width.%]="platPourcentage(p.nombreCommandes)"
+        ></div>
+      </div>
+    </div>
+    }
+    } @else {
+    <p class="note">Aucun plat commandé pour le moment.</p>
+    }
+  </div>
+
 </section>
 
+<!-- DERNIÈRES COMMANDES -->
 <section class="card">
-  <p class="eyebrow">Récentes</p>
+  <p class="eyebrow">Activité récente</p>
   <h2>Dernières commandes</h2>
+
   <div class="tw">
     <table>
-      <thead><tr><th>Client</th><th>Date</th><th>Total</th><th>Statut</th></tr></thead>
-      <tbody>
-      @for (c of commandes; track $index) {
+      <thead>
       <tr>
+        <th>N° commande</th>
+        <th>Client</th>
+        <th>Date</th>
+        <th>Total</th>
+        <th>Statut</th>
+      </tr>
+      </thead>
+
+      <tbody>
+      @for (c of commandes(); track c.id) {
+      <tr>
+        <td>#{{ c.id }}</td>
         <td>{{ c.client }}</td>
-        <td>{{ c.date }}</td>
-        <td>{{ c.total }} MAD</td>
-        <td><span class="tag" [class]="statusClass(c.statut)">{{ c.statut }}</span></td>
+        <td>{{ c.date | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td>{{ c.total | currency:'MAD':'symbol':'1.2-2' }}</td>
+        <td>
+                <span class="tag" [class]="statusClass(c.statut)">
+                  {{ statusLabel(c.statut) }}
+                </span>
+        </td>
+      </tr>
+      } @empty {
+      <tr>
+        <td colspan="5" class="note">
+          Aucune commande récente.
+        </td>
       </tr>
       }
       </tbody>
     </table>
   </div>
 </section>
+
+}

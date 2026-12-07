@@ -34,20 +34,22 @@ export class Plats implements OnInit {
     this.panier.update((items) => [...items, plat]);
   }
 
-  imageFor(name: string): string {
+  imageFor(name: string, imageUrl: string | null = null): string {
+    if (imageUrl) return imageUrl;
+
     const normalizedName = name.toLocaleLowerCase('fr').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-    if (normalizedName.includes('tajine')) return 'images/plats/tajine.png';
-    if (normalizedName.includes('couscous')) return 'images/plats/conscous.png';
+    if (normalizedName.includes('tajine')) return '/images/plats/tajine.avif';
+    if (normalizedName.includes('couscous')) return '/images/plats/conscous.avif';
     if (normalizedName.includes('pastilla') || normalizedName.includes('briouate')) {
-      return 'images/plats/pastilla.png';
+      return '/images/plats/pastilla.avif';
     }
-    if (normalizedName.includes('chebakia')) return 'images/plats/pastilla.png';
+    if (normalizedName.includes('chebakia')) return '/images/plats/pastilla.avif';
     if (normalizedName.includes('the') || normalizedName.includes('jus')) {
-      return 'images/plats/na3na3.png';
+      return '/images/plats/na3na3.avif';
     }
 
-    return 'images/hero.jpg';
+    return '/images/hero.jpg';
   }
 
   ngOnInit(): void {

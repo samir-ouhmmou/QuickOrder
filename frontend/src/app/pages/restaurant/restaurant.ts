@@ -4,7 +4,12 @@ import { Router, RouterLink } from '@angular/router';
 import { forkJoin, map } from 'rxjs';
 import { CategoryDto, CategoryService } from '../../services/category.service';
 import { Auth } from '../../services/auth/auth';
-import { CommandeResponseDto, CommandeService, TableRestaurantDto } from '../../services/commande.service';
+import {
+  CommandeResponseDto,
+  CommandeService,
+  ModeCommande,
+  TableRestaurantDto,
+} from '../../services/commande.service';
 import { PlatDto, PlatService } from '../../services/plat.service';
 
 interface CategoryMenu extends CategoryDto {
@@ -33,6 +38,7 @@ export class Restaurant implements OnInit {
   readonly categories = signal<CategoryMenu[]>([]);
   readonly panier = signal<LignePanier[]>([]);
   readonly tables = signal<TableRestaurantDto[]>([]);
+  readonly modeCommande = signal<ModeCommande | null>(null);
   readonly tableSelectionnee = signal<number | null>(null);
   readonly chargementMenu = signal(true);
   readonly chargementTables = signal(false);
@@ -94,6 +100,14 @@ export class Restaurant implements OnInit {
     this.tableSelectionnee.set(valeur ? Number(valeur) : null);
   }
 
+  choisirModeCommande(mode: ModeCommande): void {
+    this.modeCommande.set(mode);
+    this.erreurCommande.set('');
+    if (mode === 'A_EMPORTER') {
+      this.tableSelectionnee.set(null);
+    }
+  }
+
   formatPrix(prix: number | null): string {
     return new Intl.NumberFormat('fr-MA', {
       style: 'currency',
@@ -113,13 +127,25 @@ export class Restaurant implements OnInit {
       this.erreurCommande.set('Ajoutez au moins un plat à votre commande.');
       return;
     }
+    const modeCommande = this.modeCommande();
+    if (modeCommande === null) {
+      this.erreurCommande.set('Choisissez un mode de commande.');
+      return;
+    }
+    const tableId = this.tableSelectionnee();
+    if (modeCommande === 'SUR_PLACE' && tableId === null) {
+      this.erreurCommande.set('Choisissez une table pour manger sur place.');
+      return;
+    }
 
     this.envoiEnCours.set(true);
-    const tableId = this.tableSelectionnee();
+    const tableRestaurant =
+      modeCommande === 'SUR_PLACE' && tableId !== null ? { id: tableId } : null;
     this.commandeService
       .creerCommande({
         commentaire: null,
-        tableRestaurant: tableId === null ? null : { id: tableId },
+        modeCommande,
+        tableRestaurant,
         ligneCommandes: this.panier().map((ligne) => ({
           quantite: ligne.quantite,
           plat: { id: ligne.plat.id },
@@ -129,6 +155,7 @@ export class Restaurant implements OnInit {
         next: (commande) => {
           this.confirmation.set(commande);
           this.panier.set([]);
+          this.modeCommande.set(null);
           this.tableSelectionnee.set(null);
           this.envoiEnCours.set(false);
         },
@@ -195,6 +222,10 @@ export class Restaurant implements OnInit {
         this.chargementTables.set(false);
       },
     });
+  }
+
+  libelleMode(mode: ModeCommande): string {
+    return mode === 'SUR_PLACE' ? 'Sur place' : 'À emporter';
   }
 
   private messageErreur(error: HttpErrorResponse, fallback = 'La commande n’a pas pu être créée.'): string {

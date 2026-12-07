@@ -52,7 +52,8 @@
   background: rgba(255, 255, 255, 0.07);
 }
 
-.order__notice a {
+.order__notice a,
+.order__success a {
   color: var(--color-primary);
   font-weight: 700;
 }
@@ -101,6 +102,19 @@
   gap: 1rem;
   padding: 1rem 0;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dish__image {
+  width: 4.5rem;
+  height: 4.5rem;
+  flex-shrink: 0;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.dish__details {
+  flex: 1;
+  min-width: 0;
 }
 
 .dish__details h4 {
@@ -213,6 +227,21 @@
 
 .summary-total strong {
   color: var(--color-primary);
+}
+
+.order-mode {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0 0 1rem;
+  padding: 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: var(--radius);
+}
+
+.order-mode label {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
 }
 
 .table-select {

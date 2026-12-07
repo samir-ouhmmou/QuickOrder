@@ -1,0 +1,43 @@
+<main class="profile-page">
+  <section class="profile container">
+    <header class="profile__header">
+      <p class="eyebrow">Espace client</p>
+      <h1>Mon <span>profil</span></h1>
+      <p>Consultez vos informations personnelles et mettez à jour votre nom ou prénom.</p>
+    </header>
+
+    @if (loading()) {
+      <p class="profile__message" role="status">Chargement de votre profil…</p>
+    } @else if (errorMessage() && !profil()) {
+      <p class="profile__error" role="alert">{{ errorMessage() }}</p>
+    } @else if (profil(); as client) {
+      <form class="profile-card" [formGroup]="profilForm" (ngSubmit)="modifierProfil()">
+        <label for="prenom">Prénom</label>
+        <input id="prenom" type="text" formControlName="prenom" maxlength="100" autocomplete="given-name" />
+        @if (profilForm.controls.prenom.touched && profilForm.controls.prenom.hasError('required')) {
+          <p class="field-error">Le prénom est obligatoire.</p>
+        }
+
+        <label for="nom">Nom</label>
+        <input id="nom" type="text" formControlName="nom" maxlength="100" autocomplete="family-name" />
+        @if (profilForm.controls.nom.touched && profilForm.controls.nom.hasError('required')) {
+          <p class="field-error">Le nom est obligatoire.</p>
+        }
+
+        <label for="email">Adresse e-mail</label>
+        <input id="email" type="email" [value]="client.email" disabled />
+        <p class="field-hint">L’adresse e-mail n’est pas modifiable depuis cette page.</p>
+
+        <button class="profile__submit" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
+        </button>
+        @if (successMessage()) {
+          <p class="profile__success" role="status">{{ successMessage() }}</p>
+        }
+        @if (errorMessage()) {
+          <p class="profile__error" role="alert">{{ errorMessage() }}</p>
+        }
+      </form>
+    }
+  </section>
+</main>

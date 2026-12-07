@@ -27,7 +27,7 @@
         @for (plat of plats(); track plat.id) {
           <article class="dish-card">
             <div class="dish-card__image">
-              <img [src]="imageFor(plat.nom)" [alt]="plat.nom" loading="lazy" />
+              <img [src]="imageFor(plat.nom, plat.imageUrl)" [alt]="plat.nom" loading="lazy" />
               <span class="dish-card__label">Fait maison</span>
               @if (plat.prix !== null) {
                 <span class="prix">{{ plat.prix }} MAD</span>

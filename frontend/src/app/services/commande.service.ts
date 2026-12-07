@@ -9,8 +9,11 @@ export interface TableRestaurantDto {
   capacite: number;
 }
 
+export type ModeCommande = 'SUR_PLACE' | 'A_EMPORTER';
+
 export interface CreateCommandeRequest {
   commentaire: string | null;
+  modeCommande: ModeCommande;
   tableRestaurant: { id: number } | null;
   ligneCommandes: Array<{
     quantite: number;
@@ -22,6 +25,7 @@ export interface CommandeResponseDto {
   id: number;
   dateCreation: string;
   etat: string;
+  modeCommande: ModeCommande;
   montantTotal: number;
 }
 
@@ -36,5 +40,9 @@ export class CommandeService {
 
   creerCommande(commande: CreateCommandeRequest): Observable<CommandeResponseDto> {
     return this.http.post<CommandeResponseDto>(this.apiUrl, commande);
+  }
+
+  getMesCommandes(): Observable<CommandeResponseDto[]> {
+    return this.http.get<CommandeResponseDto[]>(`${this.apiUrl}/mes-commandes`);
   }
 }

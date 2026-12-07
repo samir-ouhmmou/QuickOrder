@@ -6,7 +6,10 @@
         <h1>Gestion du <span>restaurant</span></h1>
         <p class="page-intro">Gérez votre carte, vos catégories et la disponibilité des plats.</p>
       </div>
-      <a class="back-link" routerLink="/carte">Voir la carte publique <span aria-hidden="true">↗</span></a>
+      <nav class="heading-actions" aria-label="Actions gérant">
+        <a class="dashboard-link" routerLink="/gerant/dashboard">Tableau de bord</a>
+        <a class="back-link" routerLink="/carte">Voir la carte publique <span aria-hidden="true">↗</span></a>
+      </nav>
     </header>
 
     @if (feedback(); as notice) {

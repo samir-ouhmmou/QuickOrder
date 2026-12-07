@@ -4,42 +4,92 @@
       <p class="eyebrow">Les saveurs du Maroc</p>
       <h1>Notre <span>carte</span></h1>
       <p class="subtitle">
-        Des recettes généreuses, préparées avec soin et pensées pour être partagées.
+        Découvrez nos plats faits maison, recherchez vos envies et composez votre commande.
       </p>
-      <a class="menu-cta" routerLink="/">Découvrir Dar Dmana <span aria-hidden="true">↓</span></a>
+      <a class="menu-cta" routerLink="/restaurant">
+        Composer une commande <span aria-hidden="true">→</span>
+      </a>
     </header>
 
-    <section id="catalogue" class="grid" aria-label="Catégories de plats" aria-live="polite">
+    <section class="catalogue" aria-label="Catalogue des plats">
+      <label class="search">
+        <span class="search__label">Rechercher un plat</span>
+        <input
+          type="search"
+          [value]="searchTerm()"
+          (input)="updateSearch($event)"
+          placeholder="Ex. tajine, couscous..."
+          autocomplete="off"
+        />
+      </label>
+
+      <nav class="category-filters" aria-label="Filtrer par catégorie">
+        <button
+          type="button"
+          class="category-filter"
+          [class.category-filter--active]="selectedCategoryId() === null"
+          [attr.aria-pressed]="selectedCategoryId() === null"
+          (click)="selectCategory(null)"
+        >
+          Toutes les catégories
+        </button>
+        @for (category of categories(); track category.id) {
+          <button
+            type="button"
+            class="category-filter"
+            [class.category-filter--active]="selectedCategoryId() === category.id"
+            [attr.aria-pressed]="selectedCategoryId() === category.id"
+            (click)="selectCategory(category.id)"
+          >
+            {{ category.title }}
+          </button>
+        }
+      </nav>
+
       @if (loading()) {
-        <p class="status">Chargement des catégories...</p>
+        <p class="status" role="status">Chargement du catalogue...</p>
       } @else if (errorMessage()) {
         <p class="status error" role="alert">{{ errorMessage() }}</p>
-      } @else if (categories().length === 0) {
-        <p class="status">Aucune catégorie n'est disponible pour le moment.</p>
       } @else {
-        @for (category of categories(); track category.id) {
-          <a
-            class="card"
-            [routerLink]="['/plats', category.id]"
-            [queryParams]="{ category: category.title }"
-          >
-            <div class="card-img">
-              <img [src]="category.image" [alt]="category.title" loading="lazy" />
-              <span class="badge">
-                {{ category.count }} plat{{ category.count === 1 ? '' : 's' }}
-              </span>
-              <span class="card-img__arrow" aria-hidden="true">↗</span>
-            </div>
-            <div class="card-body">
-              <div>
-                <h2>{{ category.title }}</h2>
-                @if (category.description) {
-                  <p class="description">{{ category.description }}</p>
-                }
-              </div>
-              <span class="card-body__link">Explorer</span>
-            </div>
-          </a>
+        <p class="results-count" aria-live="polite">
+          {{ filteredPlats().length }}
+          plat{{ filteredPlats().length === 1 ? '' : 's' }} disponible{{
+            filteredPlats().length === 1 ? '' : 's'
+          }}
+        </p>
+
+        @if (filteredPlats().length === 0) {
+          <div class="status empty-state">
+            <p>Aucun plat ne correspond à votre recherche.</p>
+            <button type="button" class="reset-button" (click)="clearFilters()">
+              Effacer les filtres
+            </button>
+          </div>
+        } @else {
+          <section class="grid" aria-label="Plats disponibles">
+            @for (plat of filteredPlats(); track plat.id) {
+              <article class="dish-card">
+                <div class="dish-card__image">
+                  <img [src]="imageFor(plat)" [alt]="plat.nom" loading="lazy" />
+                  <span class="dish-card__category">{{ categoryName(plat.categorieId) }}</span>
+                  <span class="price">{{ formatPrice(plat.prix) }}</span>
+                </div>
+                <div class="dish-card__body">
+                  <h2>{{ plat.nom }}</h2>
+                  @if (plat.description) {
+                    <p class="description">{{ plat.description }}</p>
+                  }
+                  <a
+                    class="dish-details"
+                    [routerLink]="['/plat', plat.id]"
+                    [attr.aria-label]="'Voir les détails de ' + plat.nom"
+                  >
+                    Voir les détails <span aria-hidden="true">→</span>
+                  </a>
+                </div>
+              </article>
+            }
+          </section>
         }
       }
     </section>

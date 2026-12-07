@@ -1,0 +1,41 @@
+<main class="details-page">
+  <section class="page container" aria-live="polite">
+    <a routerLink="/carte" class="back-link">
+      <span aria-hidden="true">←</span>
+      Retour à la carte
+    </a>
+
+    @if (loading()) {
+      <p class="status" role="status">Chargement des détails du plat...</p>
+    } @else if (errorMessage()) {
+      <p class="status error" role="alert">{{ errorMessage() }}</p>
+    } @else if (plat(); as dish) {
+      <article class="dish-details">
+        <div class="dish-image">
+          <img [src]="dish.imageUrl || '/images/hero.jpg'" [alt]="dish.nom" />
+        </div>
+        <div class="dish-info">
+          <p class="eyebrow">Détails des plats</p>
+          <h1>{{ dish.nom }}</h1>
+          <p class="description">{{ dish.description || 'Aucune description disponible.' }}</p>
+          <p class="price">
+            {{ dish.prix === null ? 'Prix non renseigné' : formatPrice(dish.prix) }}
+          </p>
+          <p
+            class="availability"
+            [class.availability--available]="dish.disponible === true"
+            [class.availability--unavailable]="dish.disponible === false"
+          >
+            @if (dish.disponible === true) {
+              Disponible
+            } @else if (dish.disponible === false) {
+              Indisponible
+            } @else {
+              Disponibilité non renseignée
+            }
+          </p>
+        </div>
+      </article>
+    }
+  </section>
+</main>

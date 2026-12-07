@@ -23,7 +23,11 @@
     }
     @if (confirmation(); as commande) {
       <p class="order__success" role="status">
-        Commande n°{{ commande.id }} enregistrée. Total : {{ formatPrix(commande.montantTotal) }}.
+        Commande n°{{ commande.id }} enregistrée ({{ libelleMode(commande.modeCommande) }}).
+        Total : {{ formatPrix(commande.montantTotal) }}.
+        <a [routerLink]="['/paiement', commande.id]">
+          Choisir un mode de paiement
+        </a>
       </p>
     }
 
@@ -44,6 +48,12 @@
                 <div class="menu-category__items">
                   @for (plat of categorie.plats; track plat.id) {
                     <article class="dish">
+                      <img
+                        class="dish__image"
+                        [src]="plat.imageUrl || '/images/hero.jpg'"
+                        [alt]="plat.nom"
+                        loading="lazy"
+                      />
                       <div class="dish__details">
                         <h4>{{ plat.nom }}</h4>
                         @if (plat.description) {
@@ -101,15 +111,39 @@
           <strong>{{ formatPrix(total()) }}</strong>
         </div>
 
-        <label class="table-select" for="table">
-          Table <span>(facultatif)</span>
-          <select id="table" [disabled]="chargementTables()" (change)="choisirTable($event)">
-            <option value="">Aucune table</option>
-            @for (table of tables(); track table.id) {
-              <option [value]="table.id">Table {{ table.numero }} · {{ table.capacite }} places</option>
-            }
-          </select>
-        </label>
+        <fieldset class="order-mode">
+          <legend>Mode de commande</legend>
+          <label>
+            <input
+              type="radio"
+              name="modeCommande"
+              [checked]="modeCommande() === 'SUR_PLACE'"
+              (change)="choisirModeCommande('SUR_PLACE')"
+            />
+            Sur place
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="modeCommande"
+              [checked]="modeCommande() === 'A_EMPORTER'"
+              (change)="choisirModeCommande('A_EMPORTER')"
+            />
+            À emporter
+          </label>
+        </fieldset>
+
+        @if (modeCommande() === 'SUR_PLACE') {
+          <label class="table-select" for="table">
+            Table <span>(obligatoire)</span>
+            <select id="table" [disabled]="chargementTables()" (change)="choisirTable($event)">
+              <option value="">Choisir une table</option>
+              @for (table of tables(); track table.id) {
+                <option [value]="table.id">Table {{ table.numero }} · {{ table.capacite }} places</option>
+              }
+            </select>
+          </label>
+        }
 
         <button
           class="btn btn-primary order-summary__submit"

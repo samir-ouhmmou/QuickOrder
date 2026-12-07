@@ -64,7 +64,7 @@ export class Auth {
       case 'ADMIN':
         return '/admin/dashboard';
       case 'GERANT':
-        return '/gerant';
+        return '/gerant/dashboard';
       default:
         return '/carte';
     }

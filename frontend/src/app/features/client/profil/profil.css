@@ -1,0 +1,113 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  padding: 7rem 0 5rem;
+  background:
+    linear-gradient(rgba(26, 20, 16, 0.9), rgba(26, 20, 16, 0.97)),
+    url('/images/hero.jpg') center / cover fixed no-repeat;
+}
+
+.profile__header {
+  margin-bottom: 2rem;
+}
+
+.eyebrow {
+  margin-bottom: 0.8rem;
+  color: var(--color-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.profile__header h1 {
+  margin-bottom: 0.8rem;
+  font-family: var(--font-title);
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  line-height: 1.12;
+}
+
+.profile__header h1 span {
+  color: var(--color-primary);
+}
+
+.profile__header > p:last-child,
+.profile__message,
+.field-hint {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.profile-card {
+  display: grid;
+  max-width: 38rem;
+  gap: 0.65rem;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border: 1px solid rgba(217, 130, 75, 0.3);
+  border-radius: 12px;
+  background: #241b15;
+}
+
+.profile-card label {
+  margin-top: 0.55rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.profile-card input {
+  min-height: 2.9rem;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--radius);
+  background: #1a1410;
+  color: var(--color-light);
+  font: inherit;
+}
+
+.profile-card input:disabled {
+  color: rgba(255, 255, 255, 0.62);
+  opacity: 1;
+}
+
+.profile-card input:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.field-hint,
+.field-error {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.field-error,
+.profile__error {
+  color: #ffb4a9;
+}
+
+.profile__submit {
+  min-height: 3rem;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--color-primary);
+  color: var(--color-light);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile__submit:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.profile__submit:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+.profile__success {
+  margin: 0;
+  color: #b6dfb1;
+}
