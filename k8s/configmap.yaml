@@ -1,0 +1,15 @@
+# Configuration non sensible. Les secrets sont dans le Secret "quickorder-secrets".
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: quickorder-config
+  namespace: quickorder
+data:
+  SPRING_PROFILES_ACTIVE: prod
+  POSTGRES_DB: quikorder
+  DB_URL: jdbc:postgresql://quickorder-postgres-service:5432/quikorder
+  FRONTEND_BASE_URL: http://quickorder.localhost:8080
+  CORS_ALLOWED_ORIGINS: http://quickorder.localhost:8080
+  GOOGLE_OAUTH_ENABLED: "false"
+  BACKEND_URL: http://quickorder-backend-service:8081
+  NG_ALLOWED_HOSTS: quickorder.localhost,localhost

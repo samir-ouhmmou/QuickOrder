@@ -4,6 +4,11 @@ import QuickOrder.Restauration.Dto.Gerant.GerantCommandeDTO;
 import QuickOrder.Restauration.Exceptions.RousourceNNotFound;
 import QuickOrder.Restauration.Model.Commande;
 import QuickOrder.Restauration.Model.EtatCommande;
+import QuickOrder.Restauration.Model.EtatPaiement;
+import QuickOrder.Restauration.Model.Paiement;
+import QuickOrder.Restauration.Repository.PaiementRepo;
+import org.springframework.transaction.annotation.Transactional;
+import java.time.LocalDateTime;
 import QuickOrder.Restauration.Repository.CommandeRepo;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -15,6 +20,7 @@ import java.util.List;
 public class GerantCommandeServiceImpl implements GerantCommandeService {
 
     private final CommandeRepo commandeRepo;
+    private final PaiementRepo paiementRepo;
 
     @Override
     public List<GerantCommandeDTO> getAllCommandes() {
@@ -62,6 +68,7 @@ public class GerantCommandeServiceImpl implements GerantCommandeService {
     }
 
     @Override
+    @Transactional
     public GerantCommandeDTO changerStatut(Long id, EtatCommande nouveauStatut) {
         Commande commande = commandeRepo.findById(id)
                 .orElseThrow(() -> new RousourceNNotFound("Commande non trouvée avec l'id : " + id));
@@ -72,9 +79,22 @@ public class GerantCommandeServiceImpl implements GerantCommandeService {
         if (commande.getEtat() == EtatCommande.ANNULEE) {
             throw new IllegalArgumentException("Impossible de modifier le statut d'une commande annulée.");
         }
+        if (nouveauStatut == EtatCommande.PAYEE) {
+            accepterPaiement(commande);
+        }
 
         commande.changerEtat(nouveauStatut);
         return toDTO(commandeRepo.save(commande));
+    }
+
+    // Une commande payée doit avoir un paiement accepté : la page client et les chiffres d'affaires en dépendent.
+    private void accepterPaiement(Commande commande) {
+        Paiement paiement = paiementRepo.findFirstByCommande_IdOrderByDatePaiementDesc(commande.getId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Aucun mode de paiement n'a été enregistré pour cette commande."));
+        paiement.setEtat(EtatPaiement.ACCEPTE);
+        paiement.setDatePaiement(LocalDateTime.now());
+        paiementRepo.save(paiement);
     }
 
     private GerantCommandeDTO toDTO(Commande commande) {

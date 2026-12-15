@@ -1,0 +1,17 @@
+# ClusterIP : PostgreSQL n'est jamais exposé hors du cluster.
+apiVersion: v1
+kind: Service
+metadata:
+  name: quickorder-postgres-service
+  namespace: quickorder
+  labels:
+    app.kubernetes.io/name: postgres
+    app.kubernetes.io/part-of: quickorder
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres

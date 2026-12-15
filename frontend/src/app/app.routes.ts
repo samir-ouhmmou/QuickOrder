@@ -5,6 +5,7 @@ import { Carte } from './pages/carte/carte';
 import { DetailsPlat } from './pages/details-plat/details-plat';
 import { Plats } from './pages/plat/plat';
 import { Login } from './pages/login/login';
+import { Inscription } from './pages/inscription/inscription';
 import { GoogleCallback } from './pages/login/google-callback';
 import { Restaurant } from './pages/restaurant/restaurant';
 import { HistoriqueCommandes } from './features/client/commandes/historique/historique';
@@ -25,6 +26,7 @@ export const routes: Routes = [
   { path: 'plat/:id', component: DetailsPlat, title: 'Détails du plat | Dar Dmana' },
   { path: 'plats/:categoryId', component: Plats },
   { path: 'login', component: Login },
+  { path: 'inscription', component: Inscription, title: 'Créer un compte | Dar Dmana' },
   { path: 'restaurant', component: Restaurant },
   { path: 'paiement/:commandeId', component: Paiement, title: 'Paiement | Dar Dmana' },
   {

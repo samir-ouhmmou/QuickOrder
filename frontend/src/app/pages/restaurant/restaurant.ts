@@ -1,5 +1,5 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin, map } from 'rxjs';
 import { CategoryDto, CategoryService } from '../../services/category.service';
@@ -10,15 +10,11 @@ import {
   ModeCommande,
   TableRestaurantDto,
 } from '../../services/commande.service';
+import { PanierService } from '../../services/panier.service';
 import { PlatDto, PlatService } from '../../services/plat.service';
 
 interface CategoryMenu extends CategoryDto {
   plats: PlatDto[];
-}
-
-interface LignePanier {
-  plat: PlatDto;
-  quantite: number;
 }
 
 @Component({
@@ -33,10 +29,11 @@ export class Restaurant implements OnInit {
   private readonly commandeService = inject(CommandeService);
   private readonly platService = inject(PlatService);
   private readonly router = inject(Router);
+  private readonly panierService = inject(PanierService);
 
   readonly authenticated = signal(false);
   readonly categories = signal<CategoryMenu[]>([]);
-  readonly panier = signal<LignePanier[]>([]);
+  readonly panier = this.panierService.lignes;
   readonly tables = signal<TableRestaurantDto[]>([]);
   readonly modeCommande = signal<ModeCommande | null>(null);
   readonly tableSelectionnee = signal<number | null>(null);
@@ -47,9 +44,7 @@ export class Restaurant implements OnInit {
   readonly erreurTables = signal('');
   readonly erreurCommande = signal('');
   readonly confirmation = signal<CommandeResponseDto | null>(null);
-  readonly total = computed(() =>
-    this.panier().reduce((somme, ligne) => somme + (ligne.plat.prix ?? 0) * ligne.quantite, 0),
-  );
+  readonly total = this.panierService.total;
 
   ngOnInit(): void {
     this.authenticated.set(Boolean(this.auth.getToken()));
@@ -60,37 +55,25 @@ export class Restaurant implements OnInit {
   }
 
   ajouter(plat: PlatDto): void {
-    this.panier.update((lignes) => {
-      const ligneExistante = lignes.find((ligne) => ligne.plat.id === plat.id);
-      if (ligneExistante) {
-        return lignes.map((ligne) =>
-          ligne.plat.id === plat.id ? { ...ligne, quantite: ligne.quantite + 1 } : ligne,
-        );
-      }
-      return [...lignes, { plat, quantite: 1 }];
-    });
-    this.confirmation.set(null);
-    this.erreurCommande.set('');
+    this.panierService.ajouter(plat);
+    this.reinitialiserMessages();
   }
 
   diminuer(platId: number): void {
-    this.panier.update((lignes) =>
-      lignes
-        .map((ligne) =>
-          ligne.plat.id === platId ? { ...ligne, quantite: ligne.quantite - 1 } : ligne,
-        )
-        .filter((ligne) => ligne.quantite > 0),
-    );
-    this.confirmation.set(null);
-    this.erreurCommande.set('');
+    this.panierService.diminuer(platId);
+    this.reinitialiserMessages();
   }
 
   quantite(platId: number): number {
-    return this.panier().find((ligne) => ligne.plat.id === platId)?.quantite ?? 0;
+    return this.panierService.quantite(platId);
   }
 
   retirer(platId: number): void {
-    this.panier.update((lignes) => lignes.filter((ligne) => ligne.plat.id !== platId));
+    this.panierService.retirer(platId);
+    this.reinitialiserMessages();
+  }
+
+  private reinitialiserMessages(): void {
     this.confirmation.set(null);
     this.erreurCommande.set('');
   }
@@ -154,7 +137,7 @@ export class Restaurant implements OnInit {
       .subscribe({
         next: (commande) => {
           this.confirmation.set(commande);
-          this.panier.set([]);
+          this.panierService.vider();
           this.modeCommande.set(null);
           this.tableSelectionnee.set(null);
           this.envoiEnCours.set(false);

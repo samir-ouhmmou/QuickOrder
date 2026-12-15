@@ -24,6 +24,12 @@
 	<properties>
 		<java.version>21</java.version>
 		<lombok.version>1.18.48</lombok.version>
+		<!-- Correctifs de sécurité (scan Trivy) au-dessus des versions gérées par Spring Boot 4.1.1.
+		     À retirer quand Spring Boot embarquera ces versions ou plus récentes. -->
+		<tomcat.version>11.0.25</tomcat.version>        <!-- 4 CVE CRITICAL sur 11.0.24 -->
+		<jackson-bom.version>3.1.7</jackson-bom.version>   <!-- CVE HIGH sur 3.1.5 -->
+		<jackson-2-bom.version>2.21.7</jackson-2-bom.version> <!-- CVE HIGH sur 2.21.5 -->
+
 	</properties>
 
 	<dependencies>
@@ -80,6 +86,17 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-oauth2-client</artifactId>
+		</dependency>
+
+		<!-- Supervision : endpoints de santé (probes) et métriques Prometheus -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-actuator</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
+			<scope>runtime</scope>
 		</dependency>
 
 		<!-- JWT : génération et validation des tokens -->

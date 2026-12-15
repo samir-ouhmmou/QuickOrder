@@ -37,7 +37,7 @@ describe('DetailsPlat', () => {
 
   it('loads the dish name, description, price, availability, and image', async () => {
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/plats/12').flush({
+    httpMock.expectOne('/api/plats/12').flush({
       id: 12,
       nom: 'Tajine de poulet',
       description: 'Poulet aux olives',
@@ -60,7 +60,7 @@ describe('DetailsPlat', () => {
 
   it('shows unavailable and missing-value states', async () => {
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/plats/12').flush({
+    httpMock.expectOne('/api/plats/12').flush({
       id: 12,
       nom: 'Tajine indisponible',
       description: null,

@@ -1,132 +1,106 @@
 # 🍔 QuickOrder
 
-**Plateforme de commande et de livraison en microservices**
+Application de commande pour restaurant : un client consulte la carte, commande depuis sa table et paie ; le gérant suit les commandes, les tables, le stock et les paiements ; l'administrateur gère les clients et consulte les statistiques.
 
-`Spring Boot` · `Kafka` · `PostgreSQL` · `Docker` · `Kubernetes (AKS)` · `Azure` · `Terraform`
+`Spring Boot 4.1` · `Java 21` · `Angular 22 (SSR)` · `PostgreSQL 16` · `Docker` · `Kubernetes (kind)` · `Traefik` · `GitHub Actions` · `Prometheus` · `Grafana` · `Trivy`
 
-> 🚧 Projet en cours de développement module full stack
+> **Architecture réelle : une application monolithique** (un backend Spring Boot, un frontend Angular, une base PostgreSQL). Les anciennes mentions de microservices, Kafka, AKS, Terraform, Jenkins, SonarQube ou Flyway décrivaient une cible qui n'a pas été implémentée ; elles ont été retirées.
 
----
+```mermaid
+flowchart LR
+  U[Navigateur] -->|HTTP| T[Traefik / port publié]
+  T -->|/| F[Frontend Angular SSR<br/>Node 24 · :4000]
+  T -->|/api, /oauth2| B[Backend Spring Boot<br/>:8081 API · :8082 métriques]
+  F -->|SSR + proxy /api| B
+  B -->|JDBC| P[(PostgreSQL 16)]
+  PR[Prometheus] -.->|/actuator/prometheus| B
+  PR -.-> E[postgres-exporter] -.-> P
+  G[Grafana] -.-> PR
+```
 
-## 🚀 Démarrage local
+## Démarrage rapide
 
-Prérequis : Docker, Java 21 ou plus récent et Node.js.
+Trois façons de lancer le projet, de la plus simple à la plus complète :
 
-1. Démarrer PostgreSQL depuis la racine du projet : `docker compose up -d postgres`
-2. Dans un terminal PowerShell, démarrer l'API (port `8081`) :
-   ```powershell
-   Set-Location backend
-   $bytes = New-Object byte[] 32
-   $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
-   $rng.GetBytes($bytes)
-   $rng.Dispose()
-   $env:JWT_SECRET = [Convert]::ToBase64String($bytes)
-   .\mvnw.cmd spring-boot:run
-   ```
-   Cette clé temporaire est générée pour le développement local. Pour les autres environnements,
-   définir `JWT_SECRET` avec une clé Base64 sécurisée.
-3. Dans un second terminal PowerShell, installer les dépendances frontend si nécessaire, puis démarrer Angular (port `4200`) :
-   ```powershell
-   Set-Location frontend
-   npm.cmd install
-   npm.cmd start
-   ```
+| Mode | Pour | URL | Documentation |
+|---|---|---|---|
+| Docker Compose | tout lancer en une commande | http://localhost:4000 | [docs/docker.md](docs/docker.md) |
+| Développement | coder avec rechargement à chaud | http://localhost:4200 | ci-dessous |
+| Kubernetes (kind) | tester le déploiement, l'HPA, la supervision | http://quickorder.localhost:8080 | [docs/kubernetes.md](docs/kubernetes.md) |
 
-Les paramètres PostgreSQL locaux correspondent au service défini dans `docker-compose.yml`. Ils peuvent être remplacés avec `DB_URL`, `DB_USERNAME` et `DB_PASSWORD`.
+### Docker Compose
 
-Le profil `dev` est utilisé par défaut en local. Au premier démarrage, il crée de façon idempotente dix comptes clients de test et quinze tables (dix tables de 2 places et cinq tables familiales de 6 places). Les comptes utilisent le mot de passe `prenom@123`; leurs mots de passe sont stockés hachés. Les identifiants de test sont `amine.elamrani@quickorder.test`, `youssef.bennani@quickorder.test`, `salma.alaoui@quickorder.test`, `imane.berrada@quickorder.test`, `hamza.idrissi@quickorder.test`, `fatima.zahra@quickorder.test`, `omar.mansouri@quickorder.test`, `sara.chraibi@quickorder.test`, `mehdi.lahlou@quickorder.test` et `ghita.tazi@quickorder.test`. Les données existantes ne sont pas remplacées. En production, définir explicitement `SPRING_PROFILES_ACTIVE=prod` pour désactiver ces données de démonstration.
+```powershell
+Copy-Item .env.example .env     # puis renseigner POSTGRES_PASSWORD et JWT_SECRET
+docker compose up -d --build
+docker compose ps               # attendre "healthy" sur les 3 services
+```
 
-Pour créer le compte gérant au prochain démarrage du backend, définir `MANAGER_EMAIL`, `MANAGER_PASSWORD`, `MANAGER_FIRST_NAME` et `MANAGER_LAST_NAME` dans l'environnement du backend. Le mot de passe est enregistré sous forme hachée. Ces valeurs ne doivent pas être ajoutées au dépôt. Si l'adresse correspond déjà à un compte gérant, l'initialiseur ne modifie pas son mot de passe.
+`docker compose down` arrête la pile **sans** supprimer les données. Ne jamais ajouter `-v` (cela supprime le volume PostgreSQL).
 
-Pour réinitialiser uniquement le mot de passe d'un compte gérant existant, définir aussi `MANAGER_RESET_PASSWORD=true` avec `MANAGER_EMAIL` et `MANAGER_PASSWORD`, puis redémarrer le backend. Retirer ensuite `MANAGER_RESET_PASSWORD=true` après la création ou redémarrage.
+### Développement (backend et frontend en local)
+
+Prérequis : Docker, JDK 21, Node.js 24.
+
+```powershell
+# 1. Base de données (lit .env à la racine)
+docker compose up -d postgres
+
+# 2. Backend : profil dev par défaut, base localhost:5434 ; mot de passe et JWT_SECRET lus dans ../.env
+cd backend
+.\mvnw spring-boot:run          # http://localhost:8081
+
+# 3. Frontend, dans un second terminal
+cd frontend
+npm install                     # première fois seulement
+npm start                       # http://localhost:4200, /api relayé vers :8081 (proxy.conf.json)
+```
+
+Les variables du backend sont décrites dans [backend/.env.example](backend/.env.example) et celles de Docker Compose dans [.env.example](.env.example).
+
+## Comptes
+
+- **Administrateur** : créé au premier démarrage sur une base vide à partir de `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FIRST_NAME` et `ADMIN_LAST_NAME`. Ces variables sont obligatoires tant qu'aucun administrateur n'existe.
+- **Gérant** (optionnel) : renseigner les 4 variables `MANAGER_EMAIL`, `MANAGER_PASSWORD`, `MANAGER_FIRST_NAME` et `MANAGER_LAST_NAME` ensemble. Si l'adresse correspond déjà à un compte gérant, son mot de passe n'est pas modifié. Pour le réinitialiser, ajouter `MANAGER_RESET_PASSWORD=true` le temps d'un redémarrage, puis le retirer.
+- **Clients de démonstration** : le profil `dev` uniquement crée 10 comptes `@quickorder.test` et 15 tables, de façon idempotente (les données existantes ne sont jamais remplacées) :
+  - adresses : `amine.elamrani`, `youssef.bennani`, `salma.alaoui`, `imane.berrada`, `hamza.idrissi`, `fatima.zahra`, `omar.mansouri`, `sara.chraibi`, `mehdi.lahlou` et `ghita.tazi`, chacune suivie de `@quickorder.test`.
+  - mot de passe : littéralement `prenom@123`, identique pour tous (le mot « prenom » n'est pas remplacé par le prénom).
+  - Docker Compose et Kubernetes utilisent le profil `prod`, qui ne crée pas ces comptes.
+- **Inscription** : un client crée son compte sur `/inscription` (lien depuis la page de connexion), via `POST /api/auth/register` (rôle CLIENT, email en minuscules, mot de passe de 8 à 72 caractères). La connexion Google, si elle est activée, crée aussi un compte client.
 
 ### Connexion Google (optionnelle)
 
-La connexion Google est désactivée par défaut. Pour l'activer, créez un client OAuth 2.0 de type application Web dans Google Cloud Console et ajoutez `http://localhost:8081/login/oauth2/code/google` comme URI de redirection autorisée. Configurez ensuite `GOOGLE_OAUTH_ENABLED=true`, `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` dans l'environnement du backend, puis redémarrez-le. Le secret doit rester uniquement dans l'environnement du backend et ne doit jamais être ajouté au dépôt ni au frontend. `FRONTEND_BASE_URL` permet de remplacer l'adresse Angular locale (`http://localhost:4200`) en production.
+Désactivée par défaut. Pour l'activer :
 
-Lors de sa première connexion Google avec une adresse vérifiée, un compte client QuickOrder est créé automatiquement. Les connexions par email et mot de passe restent disponibles.
+1. Créer un client OAuth 2.0 « application Web » dans Google Cloud Console.
+2. Autoriser l'URI de redirection qui correspond à l'environnement :
 
----
+   | Environnement | URI de redirection |
+   |---|---|
+   | Développement (`ng serve` ou backend seul) | `http://localhost:8081/login/oauth2/code/google` |
+   | Docker Compose | `http://localhost:4000/login/oauth2/code/google` |
+   | Kubernetes (kind) | `http://quickorder.localhost:8080/login/oauth2/code/google` |
 
-## 📌 Présentation
+3. Définir `GOOGLE_OAUTH_ENABLED=true`, `GOOGLE_CLIENT_ID` et `GOOGLE_CLIENT_SECRET` dans l'environnement du backend uniquement. Ne jamais les mettre dans le frontend ni dans Git.
 
-QuickOrder est une plateforme de commande et de livraison en ligne, conçue sur une **architecture événementielle en microservices**. Elle permet à un client de parcourir un catalogue, de passer une commande, de la payer, puis de suivre sa livraison en temps réel, tout en notifiant chaque acteur à chaque étape.
+## Tests
 
-Le projet a pour objectif de mettre en pratique une chaîne complète de développement moderne : conception de microservices découplés, communication asynchrone, conteneurisation, déploiement cloud automatisé, qualité logicielle et supervision.
+```powershell
+cd backend;  .\mvnw test                     # 37 tests JUnit / Mockito, sans base de données
+cd frontend; npx ng test --watch=false       # 38 tests Vitest (jsdom)
+```
 
----
+## Documentation
 
-## 🏗 Architecture
-
-L'application est composée de **8 microservices** qui communiquent entre eux de manière asynchrone via **Apache Kafka**. Chaque service est autonome et possède sa **propre base de données PostgreSQL**, dont le schéma est versionné avec **Flyway**.
-
-| Service | Rôle |
+| Document | Contenu |
 |---|---|
-| **API Gateway** | Point d'entrée unique de la plateforme : routage des requêtes, validation du jeton JWT, gestion du CORS et limitation de débit. |
-| **Authentification** | Inscription et connexion des utilisateurs, émission et renouvellement des jetons JWT, gestion des rôles (client, livreur, administrateur). |
-| **Catalogue** | Gestion des restaurants, des catégories et des produits : prix, descriptions et disponibilité. |
-| **Commandes** | Création et suivi des commandes, de leur création jusqu'à leur livraison ou leur annulation. |
-| **Paiement** | Traitement des paiements, remboursements et historique des transactions. |
-| **Livraison** | Assignation d'un livreur, suivi des statuts de livraison et finalisation de la course. |
-| **Notifications** | Envoi d'emails, SMS ou notifications push aux clients et livreurs selon les événements reçus. |
-| **Analytics** | Agrégation des événements pour produire des indicateurs : chiffre d'affaires, délais de livraison, produits les plus commandés. |
+| [docs/architecture.md](docs/architecture.md) | composants, flux, sécurité applicative, choix techniques |
+| [docs/docker.md](docs/docker.md) | images, Compose, variables, sauvegarde et restauration PostgreSQL |
+| [docs/kubernetes.md](docs/kubernetes.md) | cluster kind, Traefik, déploiement pas à pas, HPA, diagnostic |
+| [docs/cicd.md](docs/cicd.md) | workflows GitHub Actions, publication GHCR, stratégie de tags |
+| [docs/monitoring.md](docs/monitoring.md) | Prometheus, Grafana, tableau de bord, alertes |
+| [docs/security.md](docs/security.md) | mesures en place, résultats Trivy, risques résiduels |
 
-### Fonctionnement événementiel
+## Organisation
 
-Les services ne s'appellent pas directement : ils publient et consomment des **événements Kafka**. Lorsqu'un client passe commande, le service Commandes publie un événement ; le service Paiement le consomme et traite le règlement ; si celui-ci est accepté, la commande est confirmée et le service Livraison assigne un livreur ; les Notifications informent le client à chaque étape, pendant qu'Analytics enregistre l'ensemble des événements. En cas d'échec de paiement, la commande est automatiquement annulée.
-
-Cette approche garantit un **faible couplage** entre les services, une meilleure **résilience** et une **scalabilité** indépendante de chaque composant.
-
----
-
-## ⚙️ Industrialisation et déploiement
-
-- **Conteneurisation** : chaque service est packagé dans une image **Docker** construite en *multi-stage* pour obtenir des images légères et sécurisées.
-- **Orchestration** : déploiement sur **Kubernetes** via **Azure Kubernetes Service (AKS)**.
-- **Infrastructure as Code** : l'infrastructure Azure est provisionnée avec **Terraform** et la configuration des machines automatisée avec **Ansible**.
-- **Supervision** : métriques collectées par **Prometheus** et visualisées dans **Grafana** (santé des services, performances, flux Kafka).
-
----
-
-## 🔄 CI/CD et qualité
-
-Les pipelines **GitHub Actions** et **Jenkins** automatisent l'ensemble de la chaîne de livraison :
-
-1. **Build** du projet
-2. **Tests** unitaires et d'intégration (**JUnit**, **Testcontainers**)
-3. **Analyse de la qualité** du code avec **SonarQube**
-4. **Scan de sécurité** des images avec **Trivy**
-5. **Publication** des images sur **DockerHub**
-6. **Déploiement automatisé** sur le cluster AKS
-
----
-
-## 👥 Organisation du projet
-
-- **Méthodologie** : Scrum, avec suivi des tickets et des sprints sur **Jira**.
-- **Gestion du code** : **GitFlow** (`main`, `develop`, branches `feature/*`, `release/*`, `hotfix/*`) avec revue de code par Pull Request.
-
----
-
-## 🧰 Technologies
-
-**Backend** : Java, Spring Boot, Spring Cloud Gateway, Spring Security (JWT)
-**Messagerie** : Apache Kafka
-**Données** : PostgreSQL, Flyway
-**Conteneurs & cloud** : Docker, Kubernetes (AKS), Azure
-**Infrastructure** : Terraform, Ansible
-**CI/CD & qualité** : GitHub Actions, Jenkins, JUnit, Testcontainers, SonarQube, Trivy, DockerHub
-**Supervision** : Prometheus, Grafana
-**Gestion de projet** : Jira, Scrum, GitFlow
-
-## 🔌 Connexion du frontend au backend
-
-En développement, le frontend Angular utilise l'API Spring Boot à `http://localhost:8081/api`.
-Démarrez PostgreSQL et le backend (port `8081`), puis le frontend (`npm start`, port `4200`).
-Le backend doit disposer de `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` et d'un `JWT_SECRET` Base64
-valide; `CORS_ALLOWED_ORIGINS` permet de remplacer les origines Angular autorisées par défaut
-(`http://localhost:4200,http://127.0.0.1:4200`).
-
-La consultation des catégories et des plats est publique. La connexion se fait par
-`POST /api/auth/login`; les requêtes vers les autres endpoints transmettent ensuite le jeton
-JWT dans l'en-tête `Authorization: Bearer ...`.
+Méthode Scrum. Les modifications passent par Pull Request vers `main` ; la CI doit être verte avant la fusion.

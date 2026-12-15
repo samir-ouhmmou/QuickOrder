@@ -5,6 +5,7 @@ import { DashboardStats } from '../../core/Model/dashboard-stats';
 import { CommandeRecente } from '../../core/Model/commande-recente';
 import { PlatPopulaire } from '../../core/Model/plat-populaire';
 import { EvolutionCommandes } from '../../core/Model/evolution-commandes';
+import { API_BASE_URL } from '../../core/api';
 
 @Injectable({
   providedIn: 'root',
@@ -12,7 +13,7 @@ import { EvolutionCommandes } from '../../core/Model/evolution-commandes';
 export class AdminDashboardService {
   private http = inject(HttpClient);
 
-  private url = 'http://localhost:8081/api/admin/dashboard';
+  private url = `${API_BASE_URL}/admin/dashboard`;
   //Statistique generale
   getStats(): Observable<DashboardStats> {
     return this.http.get<DashboardStats>(`${this.url}/stats`);

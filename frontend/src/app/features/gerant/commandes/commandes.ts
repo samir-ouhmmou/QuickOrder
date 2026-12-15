@@ -1,4 +1,4 @@
-import { CurrencyPipe, DatePipe, UpperCasePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -13,7 +13,7 @@ type Feedback = { kind: 'success' | 'error'; text: string };
 @Component({
   selector: 'app-gerant-commandes',
   standalone: true,
-  imports: [CurrencyPipe, DatePipe, UpperCasePipe, RouterLink],
+  imports: [CurrencyPipe, DatePipe, RouterLink],
   templateUrl: './commandes.html',
   styleUrl: './commandes.css',
 })

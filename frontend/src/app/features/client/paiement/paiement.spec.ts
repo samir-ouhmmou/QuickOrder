@@ -38,7 +38,7 @@ describe('Paiement', () => {
 
   it('records the selected method and displays the pending, non-confirmed status', async () => {
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/paiement/commande/42').flush({
+    httpMock.expectOne('/api/paiement/commande/42').flush({
       commandeId: 42,
       montantTotal: 125.5,
       modeCommande: 'A_EMPORTER',
@@ -53,7 +53,7 @@ describe('Paiement', () => {
 
     fixture.componentInstance.choisirMode('CARTE');
     fixture.componentInstance.enregistrerPaiement();
-    const request = httpMock.expectOne('http://localhost:8081/api/paiement');
+    const request = httpMock.expectOne('/api/paiement');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ commandeId: 42, mode: 'CARTE' });
     request.flush({
@@ -74,7 +74,7 @@ describe('Paiement', () => {
 
   it('requires a payment mode before sending a request', async () => {
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/paiement/commande/42').flush({
+    httpMock.expectOne('/api/paiement/commande/42').flush({
       commandeId: 42,
       montantTotal: 125.5,
       modeCommande: 'SUR_PLACE',
@@ -86,6 +86,6 @@ describe('Paiement', () => {
     fixture.componentInstance.enregistrerPaiement();
 
     expect(fixture.componentInstance.errorMessage()).toBe('Choisissez un mode de paiement.');
-    httpMock.expectNone('http://localhost:8081/api/paiement');
+    httpMock.expectNone('/api/paiement');
   });
 });

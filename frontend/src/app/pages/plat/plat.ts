@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { PlatDto, PlatService } from '../../services/plat.service';
 import { Auth } from '../../services/auth/auth';
+import { PanierService } from '../../services/panier.service';
 
 @Component({
   selector: 'app-plats',
@@ -16,9 +17,11 @@ export class Plats implements OnInit {
   private readonly router = inject(Router);
   private readonly platService = inject(PlatService);
   private readonly auth = inject(Auth);
+  private readonly panierService = inject(PanierService);
 
   readonly plats = signal<PlatDto[]>([]);
-  readonly panier = signal<PlatDto[]>([]);
+  readonly panier = this.panierService.lignes;
+  readonly nombreArticles = this.panierService.nombreArticles;
   readonly categoryName = signal('Plats');
   readonly loading = signal(true);
   readonly errorMessage = signal('');
@@ -31,7 +34,7 @@ export class Plats implements OnInit {
       return;
     }
 
-    this.panier.update((items) => [...items, plat]);
+    this.panierService.ajouter(plat);
   }
 
   imageFor(name: string, imageUrl: string | null = null): string {

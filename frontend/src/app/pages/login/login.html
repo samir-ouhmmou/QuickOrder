@@ -32,6 +32,9 @@
           La connexion Google a échoué. Vérifiez votre compte Google et réessayez.
         </p>
       }
+      @if (compteCree) {
+        <p class="login__success" role="status">Votre compte est créé. Connectez-vous pour continuer.</p>
+      }
       @if (accessDenied) {
         <p class="login__error" role="alert">
           Cette interface est réservée aux comptes gérant et administrateur.
@@ -113,6 +116,7 @@
         </button>
       </form>
 
+      <p class="login__back">Pas encore de compte ? <a routerLink="/inscription">Créer un compte</a></p>
       <p class="login__back"><a routerLink="/">← Retour à l’accueil</a></p>
       <p class="login__footer">Un bon repas commence par un bonjour.</p>
     </div>

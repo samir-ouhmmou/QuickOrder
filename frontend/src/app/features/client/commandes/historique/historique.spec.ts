@@ -24,7 +24,7 @@ describe('HistoriqueCommandes', () => {
 
   it('displays the client order history and each order status', async () => {
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/commande/mes-commandes').flush([
+    httpMock.expectOne('/api/commande/mes-commandes').flush([
       {
         id: 18,
         dateCreation: '2026-12-01T10:30:00',
@@ -45,7 +45,7 @@ describe('HistoriqueCommandes', () => {
 
   it('shows an empty state when the client has no orders', async () => {
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/commande/mes-commandes').flush([]);
+    httpMock.expectOne('/api/commande/mes-commandes').flush([]);
     await fixture.whenStable();
     fixture.detectChanges();
 

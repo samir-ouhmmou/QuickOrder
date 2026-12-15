@@ -1,0 +1,29 @@
+# Application QuickOrder : kubectl apply -k k8s/
+# Non inclus volontairement :
+#   - le Secret (créé à part, jamais versionné : voir secrets.example.yaml)
+#   - les HPA (appliqués après le premier rollout du backend : voir docs/kubernetes.md)
+#   - Traefik (ingress/traefik.yaml) et le monitoring (monitoring/), installés une fois par cluster
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - configmap.yaml
+  - network-policies.yaml
+  - postgres/pvc.yaml
+  - postgres/service.yaml
+  - postgres/statefulset.yaml
+  - backend/service.yaml
+  - backend/deployment.yaml
+  - frontend/service.yaml
+  - frontend/deployment.yaml
+  - ingress/traefik-rbac.yaml
+  - ingress/ingress.yaml
+# Images locales (kind load). Pour utiliser celles publiées par la CD sur GHCR :
+#   cd k8s && kustomize edit set image quickorder-backend=ghcr.io/<owner>/quickorder-backend:<tag>
+images:
+  - name: quickorder-backend
+    newName: quickorder-backend
+    newTag: local
+  - name: quickorder-frontend
+    newName: quickorder-frontend
+    newTag: local

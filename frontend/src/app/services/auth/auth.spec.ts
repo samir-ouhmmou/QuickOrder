@@ -28,7 +28,7 @@ describe('Auth', () => {
   it('sends credentials to the backend and stores the token for the session', () => {
     service.login('client@example.com', 'password123', false).subscribe();
 
-    const request = httpMock.expectOne('http://localhost:8081/api/auth/login');
+    const request = httpMock.expectOne('/api/auth/login');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ email: 'client@example.com', password: 'password123' });
     request.flush({
@@ -47,7 +47,7 @@ describe('Auth', () => {
 
   it('stores the token persistently when remember is selected', () => {
     service.login('client@example.com', 'password123', true).subscribe();
-    httpMock.expectOne('http://localhost:8081/api/auth/login').flush({
+    httpMock.expectOne('/api/auth/login').flush({
       token: 'access-token',
       type: 'Bearer',
       id: 1,

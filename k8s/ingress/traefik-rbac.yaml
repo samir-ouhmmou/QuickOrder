@@ -1,0 +1,36 @@
+# Lecture, par Traefik, des seuls objets du namespace quickorder dont il a besoin pour router.
+# Les Secrets sont exigés par le fournisseur Kubernetes Ingress de Traefik (certificats TLS) :
+# sans eux il ne démarre pas ses watchers (testé). Risque résiduel : Traefik peut lire
+# quickorder-secrets, mais plus les Secrets des autres namespaces (kube-system, monitoring…).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: traefik-ingress
+  namespace: quickorder
+rules:
+  - apiGroups: [""]
+    resources: ["services", "secrets"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["discovery.k8s.io"]
+    resources: ["endpointslices"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["ingresses/status"]
+    verbs: ["update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: traefik-ingress
+  namespace: quickorder
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: traefik-ingress
+subjects:
+  - kind: ServiceAccount
+    name: traefik
+    namespace: traefik
