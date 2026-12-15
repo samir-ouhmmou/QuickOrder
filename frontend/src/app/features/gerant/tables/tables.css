@@ -15,6 +15,8 @@
 .table-search, .table-filter { display: flex; align-items: center; min-height: 42px; padding: 0 .8rem; border: 1px solid #e6e8e1; border-radius: 8px; color: #8b918a; background: #fcfcfa; }
 .table-search { flex: 1; gap: .55rem; }
 .table-filter { min-width: 180px; }
+.table-add-button { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 42px; padding: 0 .85rem; border: 0; border-radius: 8px; color: #fff; background: #4e9368; font: inherit; font-size: .82rem; cursor: pointer; white-space: nowrap; }
+.table-add-button:disabled { opacity: .65; cursor: not-allowed; }
 .table-search input, .table-filter select { width: 100%; border: 0; outline: 0; color: #303630; background: transparent; font: inherit; font-size: .85rem; }
 .table-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
 .table-card { display: grid; grid-template-columns: 48px 1fr; gap: .8rem; align-items: center; min-height: 130px; padding: 1rem; border: 1px solid #dfe8e1; border-radius: 12px; background: #f8fbf8; }
@@ -30,9 +32,19 @@
 .tables-empty { display: flex; min-height: 180px; flex-direction: column; align-items: center; justify-content: center; gap: .45rem; color: #788078; text-align: center; }
 .tables-empty strong { color: #343a34; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+.table-dialog-backdrop { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgba(20,30,22,.35); }
+.table-dialog { width: min(430px,100%); display: grid; gap: .8rem; padding: 1.1rem; border-radius: 12px; background: #fff; }
+.table-dialog header, .table-dialog footer { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.table-dialog header p { margin: 0; color: #788078; font-size: .78rem; }
+.table-dialog h2 { margin: .15rem 0 0; }
+.table-dialog header button { border: 0; background: transparent; font-size: 1.4rem; cursor: pointer; }
+.table-dialog label { display: grid; gap: .35rem; color: #687068; font-size: .78rem; }
+.table-dialog input { min-height: 40px; padding: .5rem; border: 1px solid #dde1da; border-radius: 7px; }
+.table-cancel-button { min-height: 36px; padding: 0 .75rem; border: 1px solid #dde1da; border-radius: 7px; background: #fff; cursor: pointer; }
 @media (max-width: 760px) {
   .table-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .table-toolbar { flex-direction: column; }
+  .table-toolbar { flex-wrap: wrap; }
+  .table-search { flex-basis: 100%; }
   .table-filter { min-width: 0; }
 }
 @media (max-width: 460px) {

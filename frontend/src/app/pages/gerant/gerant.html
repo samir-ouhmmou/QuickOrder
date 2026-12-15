@@ -1,13 +1,59 @@
-<main class="manager-page">
-  <div class="manager-shell">
-    <header class="page-heading">
-      <div>
-        <p class="eyebrow">Dar Dmana · Espace professionnel</p>
-        <h1>Gestion du <span>restaurant</span></h1>
-        <p class="page-intro">Gérez votre carte, vos catégories et la disponibilité des plats.</p>
+<div class="manager-layout">
+  <aside class="manager-sidebar" [class.manager-sidebar--open]="sidebarOpen()">
+    <a class="manager-brand" routerLink="/gerant/dashboard" (click)="sidebarOpen.set(false)">
+      <span class="manager-brand-mark">D</span>
+      <span><strong>Dar Dmana</strong><small>ESPACE GÉRANT</small></span>
+    </a>
+
+    <p class="manager-nav-label">MENU PRINCIPAL</p>
+    <nav class="manager-nav" aria-label="Navigation de gestion">
+      <button type="button" [class.active]="section() === 'overview'" [attr.aria-current]="section() === 'overview' ? 'page' : null" (click)="switchSection('overview')">
+        <span class="manager-nav-icon" aria-hidden="true">⌂</span><span>Vue d’ensemble</span>
+      </button>
+      <button type="button" [class.active]="section() === 'categories'" [attr.aria-current]="section() === 'categories' ? 'page' : null" (click)="switchSection('categories')">
+        <span class="manager-nav-icon" aria-hidden="true">▦</span><span>Catégories</span><span class="manager-nav-count">{{ categories().length }}</span>
+      </button>
+      <button type="button" [class.active]="section() === 'plats'" [attr.aria-current]="section() === 'plats' ? 'page' : null" (click)="switchSection('plats')">
+        <span class="manager-nav-icon" aria-hidden="true">✦</span><span>Plats</span><span class="manager-nav-count">{{ plats().length }}</span>
+      </button>
+      <button type="button" [class.active]="section() === 'tables'" [attr.aria-current]="section() === 'tables' ? 'page' : null" (click)="switchSection('tables')">
+        <span class="manager-nav-icon" aria-hidden="true">▤</span><span>Tables</span>
+      </button>
+      <button type="button" [class.active]="section() === 'stock'" [attr.aria-current]="section() === 'stock' ? 'page' : null" (click)="switchSection('stock')">
+        <span class="manager-nav-icon" aria-hidden="true">◈</span><span>Stock</span>
+      </button>
+      <button type="button" [class.active]="section() === 'paiements'" [attr.aria-current]="section() === 'paiements' ? 'page' : null" (click)="switchSection('paiements')">
+        <span class="manager-nav-icon" aria-hidden="true">◎</span><span>Paiements</span>
+      </button>
+    </nav>
+
+    <div class="manager-sidebar-bottom">
+      <a class="manager-public-link" routerLink="/carte"><span aria-hidden="true">↗</span> Voir la carte publique</a>
+      <div class="manager-user">
+        <span class="manager-avatar">{{ nameInitials() }}</span>
+        <span class="manager-user-info"><strong>{{ auth.currentName() }}</strong><small>Gérant</small></span>
+        <button type="button" aria-label="Se déconnecter" title="Se déconnecter" (click)="logout()">⇥</button>
       </div>
-      <a class="back-link" routerLink="/carte">Voir la carte publique <span aria-hidden="true">↗</span></a>
+    </div>
+  </aside>
+
+  @if (sidebarOpen()) {
+    <button class="manager-backdrop" type="button" aria-label="Fermer le menu" (click)="sidebarOpen.set(false)"></button>
+  }
+
+  <div class="manager-main">
+    <header class="manager-topbar">
+      <button class="manager-menu-toggle" type="button" aria-label="Ouvrir le menu" [attr.aria-expanded]="sidebarOpen()" (click)="toggleSidebar()">☰</button>
+      <div class="manager-topbar-title">
+        <p>ESPACE PROFESSIONNEL</p>
+        <h1>{{ sectionTitle() }}</h1>
+        <span>{{ sectionDescription() }}</span>
+      </div>
+      <div class="manager-topbar-user"><span class="manager-avatar">{{ nameInitials() }}</span><span><strong>{{ auth.currentName() }}</strong><small>Gérant du restaurant</small></span></div>
     </header>
+
+    <main class="manager-page">
+      <div class="manager-shell">
 
     @if (feedback(); as notice) {
       <div class="notice" [class.notice--error]="notice.kind === 'error'" [class.notice--success]="notice.kind === 'success'" role="status">
@@ -16,6 +62,7 @@
       </div>
     }
 
+    @if (section() === 'categories' || section() === 'plats') {
     <section class="summary" aria-label="Résumé du catalogue">
       <article class="summary-card">
         <span class="summary-icon" aria-hidden="true">▦</span>
@@ -30,21 +77,111 @@
         <div><p>Plats disponibles</p><strong>{{ availablePlats() }}</strong></div>
       </article>
     </section>
+    }
 
-    <section class="workspace">
-      <div class="workspace-toolbar">
-        <div class="tabs" role="tablist" aria-label="Sections de gestion">
-          <button type="button" role="tab" [attr.aria-selected]="section() === 'categories'" [class.active]="section() === 'categories'" (click)="switchSection('categories')">
-            Catégories <span>{{ categories().length }}</span>
-          </button>
-          <button type="button" role="tab" [attr.aria-selected]="section() === 'plats'" [class.active]="section() === 'plats'" (click)="switchSection('plats')">
-            Plats <span>{{ plats().length }}</span>
-          </button>
-          <button type="button" role="tab" [attr.aria-selected]="section() === 'tables'" [class.active]="section() === 'tables'" (click)="switchSection('tables')">
-            Tables
+    @if (section() === 'overview') {
+      <section class="manager-overview" aria-label="Vue d’ensemble du restaurant">
+        <div class="overview-welcome">
+          <div>
+            <p class="overview-kicker">TABLEAU DE BORD</p>
+            <h2>Bonjour {{ auth.currentName() }} <span aria-hidden="true">✦</span></h2>
+            <p>Voici les points importants de votre restaurant aujourd’hui.</p>
+          </div>
+          <button type="button" class="overview-refresh" [disabled]="overviewLoading()" (click)="loadOverview()">
+            {{ overviewLoading() ? 'Actualisation…' : '↻ Actualiser' }}
           </button>
         </div>
-        @if (section() !== 'tables') {
+
+        @if (overviewErrors().length > 0) {
+          <p class="overview-warning" role="status">
+            Certaines données sont indisponibles : {{ overviewErrorText() }}. Réessayez avec « Actualiser ».
+          </p>
+        }
+
+        <div class="overview-metrics">
+          <button type="button" class="overview-stat" (click)="switchSection('categories')">
+            <span class="overview-stat-icon">▦</span><span><small>Catégories</small><strong>{{ loadingCategories() ? '…' : overviewMetrics().categories }}</strong><em>Organiser la carte</em></span><b>↗</b>
+          </button>
+          <button type="button" class="overview-stat" (click)="switchSection('plats')">
+            <span class="overview-stat-icon">✦</span><span><small>Plats disponibles</small><strong>{{ loadingPlats() ? '…' : overviewMetrics().platsDisponibles }}</strong><em>Sur {{ loadingPlats() ? '…' : plats().length }} au menu</em></span><b>↗</b>
+          </button>
+          <button type="button" class="overview-stat" (click)="switchSection('tables')">
+            <span class="overview-stat-icon">▤</span><span><small>Tables libres</small><strong>{{ overviewLoading() ? '…' : overviewErrors().includes('tables') ? '—' : overviewMetrics().tablesLibres }}</strong><em>Prêtes à accueillir</em></span><b>↗</b>
+          </button>
+          <button type="button" class="overview-stat" [class.overview-stat--alert]="overviewMetrics().stocksFaibles > 0" (click)="switchSection('stock')">
+            <span class="overview-stat-icon">◈</span><span><small>Stocks faibles</small><strong>{{ overviewLoading() ? '…' : overviewErrors().includes('stock') ? '—' : overviewMetrics().stocksFaibles }}</strong><em>À réapprovisionner</em></span><b>↗</b>
+          </button>
+          <button type="button" class="overview-stat" [class.overview-stat--alert]="overviewMetrics().paiementsEnAttente > 0" (click)="switchSection('paiements')">
+            <span class="overview-stat-icon">◷</span><span><small>Paiements en attente</small><strong>{{ overviewLoading() ? '…' : overviewErrors().includes('paiements') ? '—' : overviewMetrics().paiementsEnAttente }}</strong><em>À vérifier</em></span><b>↗</b>
+          </button>
+          <article class="overview-stat overview-stat--revenue">
+            <span class="overview-stat-icon">↗</span><span><small>Paiements validés</small><strong>{{ overviewLoading() ? '…' : overviewErrors().includes('paiements') ? '—' : formatOverviewAmount(overviewMetrics().montantValide) }}</strong><em>Total encaissé</em></span>
+          </article>
+        </div>
+
+        <div class="overview-lower">
+          <section class="overview-panel">
+            <header><div><p class="overview-kicker">À SUIVRE</p><h3>Alertes et priorités</h3></div></header>
+            @if (overviewLoading()) {
+              <p class="overview-empty">Chargement des alertes…</p>
+            } @else if (!overviewErrors().includes('stock') && !overviewErrors().includes('paiements') && lowStockIngredients().length === 0 && overviewMetrics().paiementsEnAttente === 0) {
+              <p class="overview-all-clear"><span>✓</span> Tout est à jour. Aucune action urgente.</p>
+            } @else {
+              @if (overviewErrors().includes('stock')) {
+                <p class="overview-empty">Le niveau des stocks n’a pas pu être vérifié.</p>
+              }
+              @for (ingredient of lowStockIngredients(); track ingredient.id) {
+                <button type="button" class="overview-alert" (click)="switchSection('stock')">
+                  <span class="overview-alert-mark">!</span>
+                  <span><strong>Stock faible · {{ ingredient.nom }}</strong><small>{{ ingredient.quantiteStock }} {{ ingredient.unit }} restants (seuil : {{ ingredient.seuilAlert }})</small></span>
+                  <b>›</b>
+                </button>
+              }
+              @if (overviewMetrics().paiementsEnAttente > 0) {
+                <button type="button" class="overview-alert" (click)="switchSection('paiements')">
+                  <span class="overview-alert-mark">◷</span>
+                  <span><strong>{{ overviewMetrics().paiementsEnAttente }} paiement{{ overviewMetrics().paiementsEnAttente === 1 ? '' : 's' }} en attente</strong><small>Consultez les paiements à vérifier.</small></span>
+                  <b>›</b>
+                </button>
+              }
+              @if (overviewErrors().includes('paiements')) {
+                <p class="overview-empty">Les paiements en attente n’ont pas pu être vérifiés.</p>
+              }
+            }
+          </section>
+
+          <section class="overview-panel overview-recent">
+            <header><div><p class="overview-kicker">ACTIVITÉ</p><h3>Paiements récents</h3></div><button type="button" (click)="switchSection('paiements')">Tout voir <span>↗</span></button></header>
+            @if (overviewLoading()) {
+              <p class="overview-empty">Chargement de l’activité…</p>
+            } @else if (overviewErrors().includes('paiements')) {
+              <p class="overview-empty">L’activité des paiements n’est pas disponible pour le moment.</p>
+            } @else if (recentPaiements().length === 0) {
+              <p class="overview-empty">Aucun paiement récent à afficher.</p>
+            } @else {
+              @for (paiement of recentPaiements(); track paiement.id) {
+                <article class="overview-payment">
+                  <span class="overview-payment-icon">◉</span>
+                  <span><strong>{{ paiement.clientNom || 'Client' }}</strong><small>Commande #{{ paiement.commandeId ?? '—' }} · {{ formatOverviewDate(paiement.datePaiement) }}</small></span>
+                  <b>{{ formatOverviewAmount(paiement.montant) }}</b>
+                </article>
+              }
+            }
+          </section>
+        </div>
+
+        <section class="overview-quick-actions" aria-label="Accès rapides">
+          <button type="button" (click)="switchSection('plats')"><span>＋</span> Gérer les plats</button>
+          <button type="button" (click)="switchSection('tables')"><span>▤</span> Gérer les tables</button>
+          <button type="button" (click)="switchSection('stock')"><span>◈</span> Mettre à jour le stock</button>
+          <button type="button" (click)="switchSection('paiements')"><span>◎</span> Consulter les paiements</button>
+        </section>
+      </section>
+    } @else {
+    <section class="workspace">
+      <div class="workspace-toolbar">
+        <div class="workspace-title"><p class="eyebrow">GESTION DU RESTAURANT</p><h2>{{ sectionTitle() }}</h2></div>
+        @if (section() !== 'tables' && section() !== 'stock' && section() !== 'paiements') {
           <button class="primary-button" type="button" (click)="section() === 'categories' ? openNewCategory() : openNewPlat()">
             <span aria-hidden="true">＋</span>
             {{ section() === 'categories' ? 'Nouvelle catégorie' : 'Nouveau plat' }}
@@ -52,7 +189,7 @@
         }
       </div>
 
-      @if (section() !== 'tables') {
+      @if (section() !== 'tables' && section() !== 'stock' && section() !== 'paiements') {
         <div class="list-toolbar">
           <label class="search-field">
             <span class="sr-only">Rechercher</span>
@@ -128,12 +265,19 @@
             }
           }
         </section>
-      } @else {
+      } @else if (section() === 'tables') {
         <app-gerant-tables></app-gerant-tables>
+      } @else if (section() === 'stock') {
+        <app-gerant-stock></app-gerant-stock>
+      } @else {
+        <app-gerant-paiements></app-gerant-paiements>
       }
     </section>
+    }
+      </div>
+    </main>
   </div>
-</main>
+</div>
 
 @if (categoryDialogOpen()) {
   <div class="dialog-backdrop" (click)="categoryDialogOpen.set(false)">

@@ -21,6 +21,10 @@ export class GerantTableService {
     return this.http.get<TableRestaurantDto[]>(this.apiUrl);
   }
 
+  createTable(numero: number, capacite: number): Observable<TableRestaurantDto> {
+    return this.http.post<TableRestaurantDto>(this.apiUrl, { numero, capacite });
+  }
+
   updateEtat(id: number, etat: TableEtat): Observable<TableRestaurantDto> {
     return this.http.patch<TableRestaurantDto>(`${this.apiUrl}/${id}/etat`, null, {
       params: { etat },

@@ -1,6 +1,7 @@
 package QuickOrder.Restauration.Services.Gerant;
 
 import QuickOrder.Restauration.Dto.TableRestaurantDto;
+import QuickOrder.Restauration.Dto.CreateTableRequest;
 import QuickOrder.Restauration.Exceptions.RousourceNNotFound;
 import QuickOrder.Restauration.Model.Etat;
 import QuickOrder.Restauration.Model.TableRestaurant;
@@ -25,6 +26,24 @@ public class GerantTableServiceImpl implements GerantTableService {
                 .map(this::toDto)
                 .sorted(java.util.Comparator.comparingInt(TableRestaurantDto::numero))
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public TableRestaurantDto createTable(CreateTableRequest request) {
+        if (request == null || request.numero() == null || request.numero() < 1
+                || request.capacite() == null || request.capacite() < 1) {
+            throw new IllegalArgumentException("Le numéro et la capacité doivent être supérieurs à zéro.");
+        }
+        if (tableRestaurantRepo.existsByNumero(request.numero())) {
+            throw new IllegalArgumentException("Une table portant ce numéro existe déjà.");
+        }
+
+        TableRestaurant table = new TableRestaurant();
+        table.setNumero(request.numero());
+        table.setCapacite(request.capacite());
+        table.setEtat(Etat.LIBRE);
+        return toDto(tableRestaurantRepo.save(table));
     }
 
     @Override

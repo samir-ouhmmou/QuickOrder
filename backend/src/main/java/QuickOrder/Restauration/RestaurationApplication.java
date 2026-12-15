@@ -6,6 +6,11 @@ import QuickOrder.Restauration.Repository.CategoryRepo;
 import QuickOrder.Restauration.Repository.ClientRepo;
 import QuickOrder.Restauration.Repository.PLatRepo;
 import QuickOrder.Restauration.Repository.UtilisateurRepo;
+import QuickOrder.Restauration.Repository.TableRestaurantRepo;
+import QuickOrder.Restauration.Repository.IngrediantRepositoryRepo;
+import QuickOrder.Restauration.Model.TableRestaurant;
+import QuickOrder.Restauration.Model.Etat;
+import QuickOrder.Restauration.Model.Ingredient;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -24,9 +29,41 @@ public class RestaurationApplication {
 	@Bean
 	CommandLineRunner initDatabase(
 			CategoryRepo categoryRepo,
-			PLatRepo platRepo) {
+			PLatRepo platRepo,
+			TableRestaurantRepo tableRestaurantRepo,
+			IngrediantRepositoryRepo ingredientRepository) {
 
 		return args -> {
+			if (tableRestaurantRepo.count() == 0) {
+				List<TableRestaurant> tables = List.of(
+						createTable(1, 2),
+						createTable(2, 2),
+						createTable(3, 2),
+						createTable(4, 2),
+						createTable(5, 4),
+						createTable(6, 4),
+						createTable(7, 4),
+						createTable(8, 4),
+						createTable(9, 6),
+						createTable(10, 6)
+				);
+				tableRestaurantRepo.saveAll(tables);
+				System.out.println("Tables initiales insérées : " + tables.size());
+			}
+			if (ingredientRepository.count() == 0) {
+				List<Ingredient> ingredients = List.of(
+						createIngredient("Farine", "kg", 18, 5),
+						createIngredient("Tomate", "kg", 12, 4),
+						createIngredient("Poulet", "kg", 8, 3),
+						createIngredient("Riz", "kg", 20, 6),
+						createIngredient("Huile d'olive", "L", 6, 2),
+						createIngredient("Oignon", "kg", 10, 3),
+						createIngredient("Citron", "kg", 4, 2),
+						createIngredient("Sucre", "kg", 15, 4)
+				);
+				ingredientRepository.saveAll(ingredients);
+				System.out.println("Ingrédients initiaux insérés : " + ingredients.size());
+			}
 
 			// Vérifier si les catégories existent déjà
 			if (categoryRepo.count() > 0) {
@@ -143,5 +180,22 @@ public class RestaurationApplication {
 			System.out.println("Plats : " + platRepo.count());
 			System.out.println("==================================");
 		};
+	}
+
+	private TableRestaurant createTable(int numero, int capacite) {
+		TableRestaurant table = new TableRestaurant();
+		table.setNumero(numero);
+		table.setCapacite(capacite);
+		table.setEtat(Etat.LIBRE);
+		return table;
+	}
+
+	private Ingredient createIngredient(String nom, String unit, int quantite, int seuil) {
+		Ingredient ingredient = new Ingredient();
+		ingredient.setNom(nom);
+		ingredient.setUnit(unit);
+		ingredient.setQuantiteStock(quantite);
+		ingredient.setSeuilAlert(seuil);
+		return ingredient;
 	}
 }
