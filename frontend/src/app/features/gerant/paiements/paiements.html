@@ -1,0 +1,62 @@
+<section class="payments-feature" aria-label="Gestion des paiements">
+  @if (feedback()) {
+    <div class="payments-notice" role="alert">
+      <span>{{ feedback() }}</span>
+      <button type="button" aria-label="Fermer" (click)="feedback.set(null)">×</button>
+    </div>
+  }
+
+  <div class="payments-summary">
+    <article><span class="payment-summary-icon">◉</span><div><p>Total des paiements</p><strong>{{ counts().total }}</strong></div></article>
+    <article><span class="payment-summary-icon payment-summary-icon--accepted">✓</span><div><p>Validés</p><strong>{{ counts().valides }}</strong></div></article>
+    <article><span class="payment-summary-icon payment-summary-icon--pending">◷</span><div><p>En attente</p><strong>{{ counts().attente }}</strong></div></article>
+  </div>
+
+  <div class="payments-toolbar">
+    <div class="payment-tabs" role="tablist" aria-label="Filtrer les paiements">
+      <button type="button" role="tab" [attr.aria-selected]="filter() === 'TOUS'" [class.active]="filter() === 'TOUS'" (click)="filter.set('TOUS')">
+        Tous <span>{{ counts().total }}</span>
+      </button>
+      <button type="button" role="tab" [attr.aria-selected]="filter() === 'ACCEPTE'" [class.active]="filter() === 'ACCEPTE'" (click)="filter.set('ACCEPTE')">
+        Validés <span>{{ counts().valides }}</span>
+      </button>
+      <button type="button" role="tab" [attr.aria-selected]="filter() === 'EN_ATTENTE'" [class.active]="filter() === 'EN_ATTENTE'" (click)="filter.set('EN_ATTENTE')">
+        En attente <span>{{ counts().attente }}</span>
+      </button>
+    </div>
+    <button class="payment-refresh" type="button" (click)="loadPaiements()" [disabled]="loading()">Actualiser</button>
+  </div>
+
+  @if (loading()) {
+    <p class="payments-empty">Chargement des paiements…</p>
+  } @else if (filteredPaiements().length === 0) {
+    <div class="payments-empty"><strong>Aucun paiement à afficher</strong><span>Il n’y a pas de paiement correspondant à ce filtre.</span></div>
+  } @else {
+    <div class="payment-list">
+      @for (paiement of filteredPaiements(); track paiement.id) {
+        <article class="payment-card">
+          <div class="payment-main">
+            <div class="payment-symbol" [class.payment-symbol--accepted]="paiement.etat === 'ACCEPTE'" [class.payment-symbol--pending]="paiement.etat === 'EN_ATTENTE'">
+              {{ paiement.etat === 'ACCEPTE' ? '✓' : paiement.etat === 'EN_ATTENTE' ? '◷' : '↗' }}
+            </div>
+            <div>
+              <h2>Paiement #{{ paiement.id }}</h2>
+              <p>{{ paiement.clientNom || 'Client' }} · Commande #{{ paiement.commandeId ?? '—' }}</p>
+            </div>
+          </div>
+          <div class="payment-meta">
+            <strong class="payment-amount">{{ paiement.montant | number:'1.2-2' }} <small>MAD</small></strong>
+            <span class="payment-method">{{ modeLabel(paiement.mode) }}</span>
+            <span class="payment-status" [class.payment-status--accepted]="paiement.etat === 'ACCEPTE'" [class.payment-status--pending]="paiement.etat === 'EN_ATTENTE'">
+              {{ etatLabel(paiement.etat) }}
+            </span>
+            <time>{{ formatDate(paiement.datePaiement) }}</time>
+          </div>
+          @if (paiement.reference) {
+            <span class="payment-reference">Réf. {{ paiement.reference }}</span>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

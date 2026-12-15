@@ -4,6 +4,8 @@ import QuickOrder.Restauration.Model.Categorie;
 import QuickOrder.Restauration.Model.Plat;
 import QuickOrder.Restauration.Repository.CategoryRepo;
 import QuickOrder.Restauration.Repository.PLatRepo;
+import QuickOrder.Restauration.Repository.TableRestaurantRepo;
+import QuickOrder.Restauration.Repository.IngrediantRepositoryRepo;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.CommandLineRunner;
 
@@ -62,7 +64,11 @@ class RestaurationApplicationTests {
 			return plat;
 		});
 
-		CommandLineRunner initializer = new RestaurationApplication().initDatabase(categoryRepo, platRepo);
+		CommandLineRunner initializer = new RestaurationApplication().initDatabase(
+				categoryRepo,
+				platRepo,
+				mock(TableRestaurantRepo.class),
+				mock(IngrediantRepositoryRepo.class));
 		initializer.run();
 		initializer.run();
 

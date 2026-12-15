@@ -11,4 +11,5 @@ import java.util.List;
 public interface TableRestaurantRepo extends JpaRepository<TableRestaurant,Long> {
     List<TableRestaurant> findByEtat(Etat etat);
     long countByEtat(Etat etat);
+    boolean existsByNumero(int numero);
 }

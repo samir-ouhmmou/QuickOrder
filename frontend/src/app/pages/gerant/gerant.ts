@@ -1,19 +1,26 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { catchError, forkJoin, of } from 'rxjs';
+import { Auth } from '../../services/auth/auth';
 import { CategoryDto, CategoryRequest, CategoryService } from '../../services/category.service';
 import { PlatDto, PlatRequest, PlatService } from '../../services/plat.service';
 import { GerantTables } from '../../features/gerant/tables/tables';
+import { GerantStock } from '../../features/gerant/stock/stock';
+import { GerantPaiements } from '../../features/gerant/paiements/paiements';
+import { GerantTableService, TableRestaurantDto } from '../../services/gerant/gerant-table.service';
+import { GerantStockService, StockIngredientDto } from '../../services/gerant/gerant-stock.service';
+import { GerantPaiementDto, GerantPaiementService } from '../../services/gerant/gerant-paiement.service';
 
-type ManagerSection = 'categories' | 'plats' | 'tables';
+type ManagerSection = 'overview' | 'categories' | 'plats' | 'tables' | 'stock' | 'paiements';
 type Feedback = { kind: 'success' | 'error'; text: string };
 type PendingDelete = { kind: ManagerSection; id: number; name: string };
 
 @Component({
   selector: 'app-gerant',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink, GerantTables],
+  imports: [ReactiveFormsModule, RouterLink, GerantTables, GerantStock, GerantPaiements],
   templateUrl: './gerant.html',
   styleUrl: './gerant.css',
 })
@@ -21,8 +28,20 @@ export class Gerant implements OnInit {
   private readonly fb = inject(FormBuilder);
   private readonly categoryService = inject(CategoryService);
   private readonly platService = inject(PlatService);
+  private readonly tableService = inject(GerantTableService);
+  private readonly stockService = inject(GerantStockService);
+  private readonly paiementService = inject(GerantPaiementService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  readonly auth = inject(Auth);
 
   readonly section = signal<ManagerSection>('categories');
+  readonly sidebarOpen = signal(false);
+  readonly overviewLoading = signal(false);
+  readonly overviewErrors = signal<string[]>([]);
+  readonly overviewTables = signal<TableRestaurantDto[]>([]);
+  readonly overviewIngredients = signal<StockIngredientDto[]>([]);
+  readonly overviewPaiements = signal<GerantPaiementDto[]>([]);
   readonly categories = signal<CategoryDto[]>([]);
   readonly plats = signal<PlatDto[]>([]);
   readonly loadingCategories = signal(true);
@@ -66,6 +85,22 @@ export class Gerant implements OnInit {
     () => this.plats().filter((plat) => plat.disponible !== false).length,
   );
 
+  readonly overviewMetrics = computed(() => ({
+    categories: this.categories().length,
+    platsDisponibles: this.availablePlats(),
+    tablesLibres: this.overviewTables().filter((table) => table.etat === 'LIBRE').length,
+    stocksFaibles: this.overviewIngredients().filter((ingredient) => ingredient.stockFaible).length,
+    paiementsEnAttente: this.overviewPaiements().filter((paiement) => paiement.etat === 'EN_ATTENTE').length,
+    montantValide: this.overviewPaiements()
+      .filter((paiement) => paiement.etat === 'ACCEPTE')
+      .reduce((total, paiement) => total + Number(paiement.montant || 0), 0),
+  }));
+
+  readonly recentPaiements = computed(() => this.overviewPaiements().slice(0, 4));
+  readonly lowStockIngredients = computed(() =>
+    this.overviewIngredients().filter((ingredient) => ingredient.stockFaible).slice(0, 4),
+  );
+
   readonly filteredPlats = computed(() => {
     const term = this.search().trim().toLocaleLowerCase('fr');
     const categoryId = this.categoryFilter();
@@ -79,14 +114,135 @@ export class Gerant implements OnInit {
   });
 
   ngOnInit(): void {
+    const sectionByPath: Record<string, ManagerSection> = {
+      'gerant/dashboard': 'overview',
+      gerant: 'categories',
+      'gerant/plats': 'plats',
+      'gerant/tables': 'tables',
+      'gerant/stock': 'stock',
+      'gerant/paiements': 'paiements',
+    };
+    const routePath = this.route.snapshot.routeConfig?.path ?? 'gerant';
+    this.section.set(sectionByPath[routePath] ?? 'categories');
     this.loadCategories();
     this.loadPlats();
+    if (this.section() === 'overview') {
+      this.loadOverview();
+    }
   }
 
   switchSection(section: ManagerSection): void {
     this.section.set(section);
     this.search.set('');
     this.feedback.set(null);
+    this.sidebarOpen.set(false);
+    const pathBySection: Record<ManagerSection, string> = {
+      overview: '/gerant/dashboard',
+      categories: '/gerant',
+      plats: '/gerant/plats',
+      tables: '/gerant/tables',
+      stock: '/gerant/stock',
+      paiements: '/gerant/paiements',
+    };
+    void this.router.navigateByUrl(pathBySection[section]);
+  }
+
+  sectionTitle(): string {
+    return {
+      overview: 'Vue d’ensemble',
+      categories: 'Catégories',
+      plats: 'Plats',
+      tables: 'Tables',
+      stock: 'Gestion du stock',
+      paiements: 'Paiements',
+    }[this.section()];
+  }
+
+  sectionDescription(): string {
+    return {
+      overview: 'Les indicateurs clés de votre restaurant, réunis au même endroit.',
+      categories: 'Organisez les catégories de votre carte.',
+      plats: 'Gérez les plats et leur disponibilité.',
+      tables: 'Consultez et gérez les tables du restaurant.',
+      stock: 'Suivez les ingrédients et les mouvements de stock.',
+      paiements: 'Consultez les paiements validés et en attente.',
+    }[this.section()];
+  }
+
+  loadOverview(): void {
+    this.overviewLoading.set(true);
+    this.overviewErrors.set([]);
+
+    forkJoin({
+      tables: this.tableService.getTables().pipe(
+        catchError(() => {
+          this.overviewErrors.update((errors) => [...errors, 'tables']);
+          return of([] as TableRestaurantDto[]);
+        }),
+      ),
+      ingredients: this.stockService.getIngredients().pipe(
+        catchError(() => {
+          this.overviewErrors.update((errors) => [...errors, 'stock']);
+          return of([] as StockIngredientDto[]);
+        }),
+      ),
+      paiements: this.paiementService.getPaiements().pipe(
+        catchError(() => {
+          this.overviewErrors.update((errors) => [...errors, 'paiements']);
+          return of([] as GerantPaiementDto[]);
+        }),
+      ),
+    }).subscribe({
+      next: ({ tables, ingredients, paiements }) => {
+        this.overviewTables.set(tables);
+        this.overviewIngredients.set(ingredients);
+        this.overviewPaiements.set(paiements);
+        this.overviewLoading.set(false);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.overviewLoading.set(false);
+        this.feedback.set({ kind: 'error', text: this.errorText(error, 'Impossible de charger les indicateurs.') });
+      },
+    });
+  }
+
+  formatOverviewAmount(amount: number): string {
+    return new Intl.NumberFormat('fr-MA', {
+      style: 'currency',
+      currency: 'MAD',
+      maximumFractionDigits: 0,
+    }).format(amount);
+  }
+
+  formatOverviewDate(date: string): string {
+    return new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short' }).format(new Date(date));
+  }
+
+  overviewErrorText(): string {
+    const labels: Record<string, string> = {
+      tables: 'tables',
+      stock: 'stocks',
+      paiements: 'paiements',
+    };
+    return this.overviewErrors().map((error) => labels[error] ?? error).join(', ');
+  }
+
+  toggleSidebar(): void {
+    this.sidebarOpen.update((open) => !open);
+  }
+
+  logout(): void {
+    this.auth.logout();
+    void this.router.navigateByUrl('/login');
+  }
+
+  nameInitials(): string {
+    return this.auth.currentName()
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part.charAt(0).toLocaleUpperCase('fr'))
+      .join('') || 'G';
   }
 
   categoryName(id: number | null): string {

@@ -1,0 +1,110 @@
+<section class="stock-feature" aria-label="Gestion du stock">
+  @if (feedback(); as notice) {
+    <div class="stock-notice" [class.stock-notice--error]="notice.kind === 'error'" role="status">
+      <span>{{ notice.text }}</span>
+      <button type="button" (click)="feedback.set(null)" aria-label="Fermer">×</button>
+    </div>
+  }
+
+  <div class="stock-summary">
+    <article><span class="stock-icon">▦</span><div><p>Ingrédients</p><strong>{{ ingredients().length }}</strong></div></article>
+    <article><span class="stock-icon stock-icon--alert">!</span><div><p>Stocks faibles</p><strong>{{ lowStockCount() }}</strong></div></article>
+  </div>
+
+  <div class="stock-toolbar">
+    <label class="stock-search">
+      <span aria-hidden="true">⌕</span>
+      <input type="search" placeholder="Rechercher un ingrédient..." [value]="search()" (input)="search.set($any($event.target).value)" />
+    </label>
+    <label class="stock-filter">
+      <span class="sr-only">Filtrer le stock</span>
+      <select [value]="stockFilter()" (change)="stockFilter.set($any($event.target).value)">
+        <option value="all">Tous les stocks</option>
+        <option value="faible">Stocks faibles</option>
+      </select>
+    </label>
+    <button type="button" class="stock-add-button" (click)="createDialogOpen.set(true)">
+      <span aria-hidden="true">＋</span> Ajouter un produit
+    </button>
+  </div>
+
+  @if (loading()) {
+    <p class="stock-empty">Chargement du stock…</p>
+  } @else if (filteredIngredients().length === 0) {
+    <div class="stock-empty"><strong>Aucun ingrédient trouvé</strong><span>Modifiez la recherche ou le filtre.</span></div>
+  } @else {
+    <div class="stock-grid">
+      @for (ingredient of filteredIngredients(); track ingredient.id) {
+        <article class="stock-card" [class.stock-card--low]="ingredient.stockFaible">
+          <div class="stock-card-heading">
+            <div>
+              <h2>{{ ingredient.nom }}</h2>
+              <p>Seuil d’alerte : {{ ingredient.seuilAlert }} {{ ingredient.unit }}</p>
+            </div>
+            @if (ingredient.stockFaible) {
+              <span class="low-badge">Stock faible</span>
+            }
+          </div>
+          <strong class="stock-value">{{ ingredient.quantiteStock }} <small>{{ ingredient.unit }}</small></strong>
+          <button type="button" class="stock-add-button" (click)="openAddDialog(ingredient)">Ajouter une quantité</button>
+        </article>
+      }
+    </div>
+  }
+
+  <section class="movements">
+    <div class="movements-heading">
+      <h2>Mouvements de stock</h2>
+      <button type="button" (click)="loadMouvements()">Actualiser</button>
+    </div>
+    @if (mouvements().length === 0) {
+      <p class="movements-empty">Aucun mouvement chargé. Cliquez sur actualiser pour consulter l’historique.</p>
+    } @else {
+      <div class="movement-list">
+        @for (mouvement of mouvements(); track mouvement.id) {
+          <article>
+            <span [class.movement-entry]="mouvement.type === 'ENTREE'">
+              {{ mouvement.type === 'ENTREE' ? '+' : '-' }}{{ mouvement.quantite }}
+            </span>
+            <div><strong>{{ mouvement.ingredientNom }}</strong><p>{{ mouvement.motif }}</p></div>
+            <time>{{ formatDate(mouvement.dateMouvement) }}</time>
+          </article>
+        }
+      </div>
+    }
+  </section>
+
+  @if (addDialogIngredient(); as ingredient) {
+    <div class="stock-dialog-backdrop" (click)="addDialogIngredient.set(null)">
+      <section class="stock-dialog" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+        <header><div><p>Approvisionnement</p><h2>{{ ingredient.nom }}</h2></div><button type="button" (click)="addDialogIngredient.set(null)">×</button></header>
+        <label>Quantité ({{ ingredient.unit }})<input type="number" min="1" [value]="addQuantity()" (input)="addQuantity.set(+$any($event.target).value)" /></label>
+        <label>Motif<input type="text" placeholder="Ex. Livraison fournisseur" [value]="addMotif()" (input)="addMotif.set($any($event.target).value)" /></label>
+        <footer>
+          <button type="button" class="stock-secondary" (click)="addDialogIngredient.set(null)">Annuler</button>
+          <button type="button" class="stock-add-button" [disabled]="addingId() === ingredient.id" (click)="submitQuantity()">
+            {{ addingId() === ingredient.id ? 'Ajout…' : 'Ajouter au stock' }}
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
+
+  @if (createDialogOpen()) {
+    <div class="stock-dialog-backdrop" (click)="createDialogOpen.set(false)">
+      <section class="stock-dialog" role="dialog" aria-modal="true" aria-labelledby="create-stock-title" (click)="$event.stopPropagation()">
+        <header><div><p>Nouvel ingrédient</p><h2 id="create-stock-title">Ajouter au stock</h2></div><button type="button" aria-label="Fermer" (click)="createDialogOpen.set(false)">×</button></header>
+        <label>Nom du produit<input type="text" maxlength="100" [value]="newIngredient().nom" (input)="updateNewIngredient('nom', $any($event.target).value)" /></label>
+        <label>Unité<input type="text" maxlength="30" placeholder="kg, L, pièce..." [value]="newIngredient().unit" (input)="updateNewIngredient('unit', $any($event.target).value)" /></label>
+        <label>Quantité initiale<input type="number" min="0" step="1" [value]="newIngredient().quantiteStock" (input)="updateNewIngredient('quantiteStock', +$any($event.target).value)" /></label>
+        <label>Seuil d’alerte<input type="number" min="0" step="1" [value]="newIngredient().seuilAlert" (input)="updateNewIngredient('seuilAlert', +$any($event.target).value)" /></label>
+        <footer>
+          <button type="button" class="stock-secondary" (click)="createDialogOpen.set(false)">Annuler</button>
+          <button type="button" class="stock-add-button" [disabled]="creatingIngredient()" (click)="createIngredient()">
+            {{ creatingIngredient() ? 'Ajout…' : 'Ajouter le produit' }}
+          </button>
+        </footer>
+      </section>
+    </div>
+  }
+</section>

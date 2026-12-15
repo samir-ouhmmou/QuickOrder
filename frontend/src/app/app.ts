@@ -22,6 +22,6 @@ export class App {
     { initialValue: this.router.url },
   );
 
-  // true si on est dans l'espace admin
-  readonly isAdminArea = () => this.url().startsWith('/admin');
+  readonly isWorkspaceArea = () =>
+    this.url().startsWith('/admin') || this.url().startsWith('/gerant');
 }

@@ -35,6 +35,9 @@
 
       @if (auth.isManager()) {
         <a class="navbar__link" routerLink="/gerant" (click)="closeMenu()">Gestion</a>
+        <a class="navbar__link" routerLink="/gerant/tables" (click)="closeMenu()">Tables</a>
+        <a class="navbar__link" routerLink="/gerant/stock" (click)="closeMenu()">Stock</a>
+        <a class="navbar__link" routerLink="/gerant/paiements" (click)="closeMenu()">Paiements</a>
       }
 
       @if (auth.getToken() && auth.currentRole() === 'CLIENT') {

@@ -26,6 +26,9 @@
         <option value="RESERVEE">Réservée</option>
       </select>
     </label>
+    <button type="button" class="table-add-button" (click)="createDialogOpen.set(true)">
+      <span aria-hidden="true">＋</span> Ajouter une table
+    </button>
   </div>
 
   @if (loading()) {
@@ -58,6 +61,29 @@
           </label>
         </article>
       }
+    </div>
+  }
+
+  @if (createDialogOpen()) {
+    <div class="table-dialog-backdrop" (click)="createDialogOpen.set(false)">
+      <section class="table-dialog" role="dialog" aria-modal="true" aria-labelledby="create-table-title" (click)="$event.stopPropagation()">
+        <header>
+          <div><p>Configuration de la salle</p><h2 id="create-table-title">Ajouter une table</h2></div>
+          <button type="button" aria-label="Fermer" (click)="createDialogOpen.set(false)">×</button>
+        </header>
+        <label>Numéro de table
+          <input type="number" min="1" step="1" [value]="newNumero() ?? ''" (input)="newNumero.set($any($event.target).value === '' ? null : +$any($event.target).value)" />
+        </label>
+        <label>Nombre de places
+          <input type="number" min="1" step="1" [value]="newCapacite() ?? ''" (input)="newCapacite.set($any($event.target).value === '' ? null : +$any($event.target).value)" />
+        </label>
+        <footer>
+          <button type="button" class="table-cancel-button" (click)="createDialogOpen.set(false)">Annuler</button>
+          <button type="button" class="table-add-button" [disabled]="creating()" (click)="createTable()">
+            {{ creating() ? 'Ajout…' : 'Ajouter' }}
+          </button>
+        </footer>
+      </section>
     </div>
   }
 </section>

@@ -40,6 +40,12 @@ export const routes: Routes = [
     title: 'Mon profil | Dar Dmana',
   },
   {
+    path: 'gerant/dashboard',
+    component: Gerant,
+    canActivate: [managerGuard],
+    title: 'Vue d’ensemble | Dar Dmana',
+  },
+  {
     path: 'gerant',
     canActivate: [managerGuard],
     children: [
@@ -60,6 +66,30 @@ export const routes: Routes = [
         title: 'Gestion des commandes | Dar Dmana',
       },
     ],
+  },
+  {
+    path: 'gerant/plats',
+    component: Gerant,
+    canActivate: [managerGuard],
+    title: 'Gestion des plats | Dar Dmana',
+  },
+  {
+    path: 'gerant/tables',
+    component: Gerant,
+    canActivate: [managerGuard],
+    title: 'Gestion des tables | Dar Dmana',
+  },
+  {
+    path: 'gerant/stock',
+    component: Gerant,
+    canActivate: [managerGuard],
+    title: 'Gestion du stock | Dar Dmana',
+  },
+  {
+    path: 'gerant/paiements',
+    component: Gerant,
+    canActivate: [managerGuard],
+    title: 'Gestion des paiements | Dar Dmana',
   },
   { path: 'auth/callback', component: GoogleCallback },
   { path: 'jwt-test', component: JwtTest },

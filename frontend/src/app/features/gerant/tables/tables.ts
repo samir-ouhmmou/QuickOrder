@@ -23,6 +23,10 @@ export class GerantTables implements OnInit {
   readonly feedback = signal<TableFeedback | null>(null);
   readonly search = signal('');
   readonly stateFilter = signal<TableEtat | ''>('');
+  readonly createDialogOpen = signal(false);
+  readonly creating = signal(false);
+  readonly newNumero = signal<number | null>(null);
+  readonly newCapacite = signal<number | null>(4);
 
   readonly filteredTables = computed(() => {
     const term = this.search().trim().toLocaleLowerCase('fr');
@@ -86,6 +90,35 @@ export class GerantTables implements OnInit {
         this.feedback.set({
           kind: 'error',
           text: this.errorText(error, 'Impossible de modifier l’état de la table.'),
+        });
+      },
+    });
+  }
+
+  createTable(): void {
+    const numero = Number(this.newNumero());
+    const capacite = Number(this.newCapacite());
+    if (!Number.isInteger(numero) || numero < 1 || !Number.isInteger(capacite) || capacite < 1) {
+      this.feedback.set({ kind: 'error', text: 'Le numéro et la capacité doivent être des entiers supérieurs à zéro.' });
+      return;
+    }
+
+    this.creating.set(true);
+    this.feedback.set(null);
+    this.tableService.createTable(numero, capacite).subscribe({
+      next: (table) => {
+        this.tables.update((tables) => [...tables, table].sort((a, b) => a.numero - b.numero));
+        this.creating.set(false);
+        this.createDialogOpen.set(false);
+        this.newNumero.set(null);
+        this.newCapacite.set(4);
+        this.feedback.set({ kind: 'success', text: `La table ${table.numero} a été ajoutée.` });
+      },
+      error: (error: HttpErrorResponse) => {
+        this.creating.set(false);
+        this.feedback.set({
+          kind: 'error',
+          text: this.errorText(error, 'Impossible d’ajouter la table. Vérifiez que son numéro est unique.'),
         });
       },
     });
