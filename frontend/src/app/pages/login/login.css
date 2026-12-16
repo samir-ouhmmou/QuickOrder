@@ -292,6 +292,15 @@
   font-size: 0.84rem;
 }
 
+.login__success {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgba(132, 214, 160, 0.45);
+  border-radius: 6px;
+  background: rgba(36, 120, 72, 0.2);
+  color: #c4f0d2;
+  font-size: 0.84rem;
+}
+
 .login__submit {
   display: flex;
   min-height: 3.2rem;

@@ -7,6 +7,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.web.authentication.Http403ForbiddenEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
@@ -42,31 +43,42 @@ public class SecurityConfig {
                 .sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers("/api/admin/**").permitAll()
+                        // Page d'erreur Spring : sinon un 401/404 est masqué en 403 ou en redirection OAuth.
+                        .requestMatchers("/error").permitAll()
 
-                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                                .requestMatchers(HttpMethod.GET, "/api/auth/google/enabled").permitAll()
-                                .requestMatchers(
-                                        HttpMethod.GET,
-                                        "/api/category", "/api/category/**",
-                                        "/api/plats", "/api/plats/**"
-                                ).permitAll()
-                                .requestMatchers(
-                                        HttpMethod.POST, "/api/category", "/api/category/**",
-                                        "/api/plats", "/api/plats/**"
-                                ).hasAnyRole("ADMIN", "GERANT")
-                                .requestMatchers(
-                                        HttpMethod.PUT, "/api/category/**", "/api/plats/**"
-                                ).hasAnyRole("ADMIN", "GERANT")
-                                .requestMatchers(
-                                        HttpMethod.DELETE, "/api/category/**", "/api/plats/**"
-                                ).hasAnyRole("ADMIN", "GERANT")
-                                .requestMatchers(HttpMethod.GET, "/api/gerant/tables").hasAnyRole("ADMIN", "GERANT")
-                                .requestMatchers(HttpMethod.PATCH, "/api/gerant/tables/**").hasAnyRole("ADMIN", "GERANT")
-                                .requestMatchers("/api/gerant/stock/**").hasAnyRole("ADMIN", "GERANT")
-                                .requestMatchers("/api/gerant/paiements/**").hasAnyRole("ADMIN", "GERANT")
-                                .anyRequest().authenticated()
+                        // Probes Kubernetes sur le port applicatif (statut UP/DOWN uniquement).
+                        .requestMatchers(HttpMethod.GET, "/livez", "/readyz").permitAll()
+                        // Port de management (8082) : non publié, non routé par l'Ingress.
+                        .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**",
+                                "/actuator/prometheus").permitAll()
+
+                        // Espaces protégés par rôle : mêmes règles que les guards Angular
+                        // (roleGuard('ADMIN') et managerGuard = ADMIN ou GERANT).
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/api/gerant/**").hasAnyRole("ADMIN", "GERANT")
+
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/auth/google/enabled").permitAll()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/category", "/api/category/**",
+                                "/api/plats", "/api/plats/**"
+                        ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST, "/api/category", "/api/category/**",
+                                "/api/plats", "/api/plats/**"
+                        ).hasAnyRole("ADMIN", "GERANT")
+                        .requestMatchers(
+                                HttpMethod.PUT, "/api/category/**", "/api/plats/**"
+                        ).hasAnyRole("ADMIN", "GERANT")
+                        .requestMatchers(
+                                HttpMethod.DELETE, "/api/category/**", "/api/plats/**"
+                        ).hasAnyRole("ADMIN", "GERANT")
+                        .anyRequest().authenticated()
                 )
+                // API pure : un appel non authentifié reçoit 403, jamais une redirection vers Google
+                // (le flux OAuth est lancé explicitement par le frontend via /oauth2/authorization/google).
+                .exceptionHandling(exceptions -> exceptions.authenticationEntryPoint(new Http403ForbiddenEntryPoint()))
                 .formLogin(form->form.disable())
                 .httpBasic(basic->basic.disable())
                 .addFilterBefore(jwtAuthentificationFilter, UsernamePasswordAuthenticationFilter.class);
@@ -84,15 +96,17 @@ public class SecurityConfig {
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${cors.allowed-origins:http://localhost:*,http://127.0.0.1:*}") String allowedOrigins
+    ) {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        // Autoriser tous les ports sur localhost et 127.0.0.1
-        configuration.setAllowedOriginPatterns(List.of(
-                "http://localhost:*",
-                "http://127.0.0.1:*"
-        ));
+        // Origines autorisées (motifs acceptés), séparées par des virgules : variable CORS_ALLOWED_ORIGINS.
+        configuration.setAllowedOriginPatterns(Arrays.stream(allowedOrigins.split(","))
+                .map(String::trim)
+                .filter(origin -> !origin.isEmpty())
+                .toList());
 
         // Méthodes HTTP autorisées
         configuration.setAllowedMethods(List.of(

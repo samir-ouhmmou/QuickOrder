@@ -23,7 +23,7 @@ describe('ProfilClient', () => {
 
   it('loads the profile and updates only the name and first name', async () => {
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/utilisateur/profil').flush({
+    httpMock.expectOne('/api/utilisateur/profil').flush({
       nom: 'Client',
       prenom: 'Test',
       email: 'client@example.com',
@@ -38,7 +38,7 @@ describe('ProfilClient', () => {
 
     fixture.componentInstance.profilForm.setValue({ nom: 'Nouveau', prenom: 'Prénom' });
     fixture.componentInstance.modifierProfil();
-    const request = httpMock.expectOne('http://localhost:8081/api/utilisateur/profil');
+    const request = httpMock.expectOne('/api/utilisateur/profil');
     expect(request.request.method).toBe('PUT');
     expect(request.request.body).toEqual({ nom: 'Nouveau', prenom: 'Prénom' });
     request.flush({

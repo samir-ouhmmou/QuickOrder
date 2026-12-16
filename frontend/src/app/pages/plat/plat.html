@@ -3,16 +3,16 @@
     <header class="hero">
       <a routerLink="/carte" class="back-link">
         <span aria-hidden="true">←</span>
-        Retour à la carte
+        Toutes les catégories
       </a>
       <p class="eyebrow">Les saveurs du Maroc</p>
       <h1>Nos <span>{{ categoryName() }}</span></h1>
       <p class="subtitle">
         Des recettes généreuses, préparées avec soin et pensées pour être partagées.
       </p>
-      <a class="menu-cta" routerLink="/panier">
+      <a class="menu-cta" routerLink="/restaurant">
         Voir mon panier
-        <span class="cart-count badge">{{ panier().length }}</span>
+        <span class="cart-count badge">{{ nombreArticles() }}</span>
       </a>
     </header>
 
@@ -51,7 +51,7 @@
 
     <div class="actions">
       <a routerLink="/carte" class="btn-outline">Autres catégories</a>
-      <a routerLink="/panier" class="btn-plein">Aller au panier</a>
+      <a routerLink="/restaurant" class="btn-plein">Aller au panier</a>
     </div>
   </section>
 </main>

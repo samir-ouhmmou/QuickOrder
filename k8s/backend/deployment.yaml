@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: quickorder-backend
+  namespace: quickorder
+  labels:
+    app.kubernetes.io/name: backend
+    app.kubernetes.io/part-of: quickorder
+spec:
+  # Pas de champ replicas : 1 par défaut à la création, puis géré par l'HPA (min 2).
+  # Le démarrer seul au premier déploiement : les initialiseurs (admin, tables, menu) ne sont pas
+  # protégés contre une exécution concurrente. N'appliquer hpa.yaml qu'une fois ce pod prêt.
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: backend
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: backend
+        app.kubernetes.io/part-of: quickorder
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      automountServiceAccountToken: false
+      containers:
+        - name: backend
+          image: quickorder-backend:local
+          imagePullPolicy: IfNotPresent
+          # Laisse Traefik retirer le pod de ses endpoints avant l'arrêt (sinon 502 pendant un rolling update).
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+          ports:
+            - name: http
+              containerPort: 8081
+            - name: management
+              containerPort: 8082
+          envFrom:
+            - configMapRef:
+                name: quickorder-config
+            - secretRef:
+                name: quickorder-secrets
+          env:
+            - name: DB_USERNAME
+              valueFrom: { secretKeyRef: { name: quickorder-secrets, key: POSTGRES_USER } }
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: quickorder-secrets, key: POSTGRES_PASSWORD } }
+          # Démarrage Spring Boot ~25-60 s : la startupProbe laisse jusqu'à 3 min.
+          startupProbe:
+            httpGet: { path: /livez, port: http }
+            periodSeconds: 5
+            failureThreshold: 36
+          livenessProbe:
+            httpGet: { path: /livez, port: http }
+            periodSeconds: 15
+            failureThreshold: 3
+          # Readiness = HTTP + base de données : le pod sort du Service si PostgreSQL est injoignable.
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 10
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { cpu: "1", memory: 768Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}

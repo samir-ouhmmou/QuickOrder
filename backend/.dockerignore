@@ -1,0 +1,23 @@
+# Seuls mvnw, .mvn/, pom.xml et src/ sont utiles au build.
+target/
+.git
+.gitignore
+.gitattributes
+Dockerfile
+.dockerignore
+HELP.md
+mvnw.cmd
+
+# Secrets et configuration locale : jamais dans l'image
+.env
+.env.*
+**/application-local.properties
+**/*.local.properties
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.settings/
+.classpath
+.project

@@ -1,0 +1,66 @@
+# Règles d'alerte Prometheus. Visibles dans Prometheus (/alerts) et Grafana.
+# Aucun Alertmanager n'est déployé : pas de notification (mail, Slack…) tant qu'un canal réel n'est pas configuré.
+groups:
+  - name: quickorder-disponibilite
+    rules:
+      - alert: BackendPodDown
+        expr: up{job="quickorder-backend"} == 0
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "Le pod backend {{ $labels.pod }} ne répond plus au scrape Prometheus"
+      - alert: BackendIndisponible
+        expr: absent(up{job="quickorder-backend"} == 1)
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Aucun pod backend joignable : l'API est indisponible"
+      - alert: BackendRedemarrages
+        expr: changes(process_start_time_seconds{job="quickorder-backend"}[15m]) > 1
+        labels: { severity: warning }
+        annotations:
+          summary: "Le backend {{ $labels.pod }} a redémarré plusieurs fois en 15 min (crash loop ?)"
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "postgres-exporter n'arrive plus à joindre PostgreSQL"
+      - alert: PostgresExporterDown
+        expr: absent(up{job="postgres-exporter"} == 1)
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "postgres-exporter ne répond plus : l'état de la base n'est plus surveillé"
+
+  - name: quickorder-performance
+    rules:
+      - alert: TauxErreurs5xxEleve
+        expr: |
+          sum(rate(http_server_requests_seconds_count{job="quickorder-backend",status=~"5.."}[5m]))
+            / sum(rate(http_server_requests_seconds_count{job="quickorder-backend"}[5m])) > 0.05
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Plus de 5 % de réponses 5xx sur l'API depuis 5 min ({{ $value | humanizePercentage }})"
+      - alert: LatenceP95Elevee
+        expr: |
+          histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job="quickorder-backend",uri!~"/actuator.*"}[5m]))) > 1
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Latence p95 de l'API supérieure à 1 s ({{ $value | humanizeDuration }})"
+      - alert: PoolConnexionsSature
+        expr: max by (pod) (hikaricp_connections_pending{job="quickorder-backend"}) > 0
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Des requêtes attendent une connexion PostgreSQL sur {{ $labels.pod }}"
+      - alert: MemoireConteneurProcheLimite
+        expr: |
+          max by (pod, container) (container_memory_working_set_bytes{namespace="quickorder",container!=""})
+            / max by (pod, container) (container_spec_memory_limit_bytes{namespace="quickorder",container!=""} > 0) > 0.9
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.pod }}/{{ $labels.container }} utilise plus de 90 % de sa limite mémoire (risque d'OOMKill)"

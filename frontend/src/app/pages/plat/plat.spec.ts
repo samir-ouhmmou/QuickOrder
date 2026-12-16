@@ -5,6 +5,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import { of } from 'rxjs';
 import { vi } from 'vitest';
 import { Plats } from './plat';
+import { PanierService } from '../../services/panier.service';
 
 describe('Plats', () => {
   let fixture: ComponentFixture<Plats>;
@@ -43,7 +44,7 @@ describe('Plats', () => {
 
   it('loads and displays plats for the selected category', async () => {
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/plats/categorie/7').flush([
+    httpMock.expectOne('/api/plats/categorie/7').flush([
       {
         id: 12,
         nom: 'Tajine de poulet',
@@ -85,7 +86,7 @@ describe('Plats', () => {
   it('adds an available dish to the cart and updates its count', async () => {
     sessionStorage.setItem('quickorder_token', 'test-token');
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/plats/categorie/7').flush([
+    httpMock.expectOne('/api/plats/categorie/7').flush([
       {
         id: 12,
         nom: 'Tajine de poulet',
@@ -102,11 +103,13 @@ describe('Plats', () => {
 
     expect(fixture.nativeElement.querySelector('.badge').textContent.trim()).toBe('1');
     expect(fixture.componentInstance.panier()).toHaveLength(1);
+    // Même panier que la page /restaurant (service partagé).
+    expect(TestBed.inject(PanierService).lignes()[0]).toEqual(expect.objectContaining({ quantite: 1 }));
   });
 
   it('requires login before adding a dish and returns to the category after login', async () => {
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/plats/categorie/7').flush([
+    httpMock.expectOne('/api/plats/categorie/7').flush([
       {
         id: 12,
         nom: 'Tajine de poulet',

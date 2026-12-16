@@ -34,7 +34,7 @@ describe('Login', () => {
     httpMock = TestBed.inject(HttpTestingController);
     router = TestBed.inject(Router);
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/auth/google/enabled').flush(false);
+    httpMock.expectOne('/api/auth/google/enabled').flush(false);
     await fixture.whenStable();
   });
 
@@ -68,7 +68,7 @@ describe('Login', () => {
 
     component.submit();
 
-    httpMock.expectOne('http://localhost:8081/api/auth/login').flush({
+    httpMock.expectOne('/api/auth/login').flush({
       token: 'access-token',
       type: 'Bearer',
       id: 1,

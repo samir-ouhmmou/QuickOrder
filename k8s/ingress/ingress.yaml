@@ -1,0 +1,32 @@
+# http://quickorder.localhost:8080 (les navigateurs résolvent *.localhost vers 127.0.0.1).
+# PostgreSQL et le port de métriques 8082 ne sont jamais routés.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: quickorder
+  namespace: quickorder
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: quickorder.localhost
+      http:
+        paths:
+          # API REST, même origine que le frontend : pas de CORS.
+          - path: /api
+            pathType: Prefix
+            backend:
+              service: { name: quickorder-backend-service, port: { name: http } }
+          # Flux Google OAuth (démarrage et retour), gérés par Spring Security.
+          - path: /oauth2
+            pathType: Prefix
+            backend:
+              service: { name: quickorder-backend-service, port: { name: http } }
+          - path: /login/oauth2
+            pathType: Prefix
+            backend:
+              service: { name: quickorder-backend-service, port: { name: http } }
+          # Tout le reste : Angular SSR.
+          - path: /
+            pathType: Prefix
+            backend:
+              service: { name: quickorder-frontend-service, port: { name: http } }

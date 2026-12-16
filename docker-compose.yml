@@ -1,16 +1,120 @@
+# QuickOrder — stack complète : PostgreSQL 16, backend Spring Boot, frontend Angular SSR.
+#   cp .env.example .env   (puis renseigner les secrets)
+#   docker compose up -d --build
+#   http://localhost:4000
+# Le nom de projet et la clé de volume "pgdata" sont conservés : les données existantes
+# (volume quickorder_pgdata) sont réutilisées telles quelles.
+name: quickorder
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
 services:
   postgres:
+    # Image Debian (glibc) comme à l'initialisation du volume : changer de libc (alpine)
+    # peut invalider l'ordre de tri des index texte existants.
     image: postgres:16
     container_name: quikorder-db
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     environment:
-      POSTGRES_DB: quikorder
-      POSTGRES_USER: quikorder
-      POSTGRES_PASSWORD: quikorder
+      POSTGRES_DB: ${POSTGRES_DB:-quikorder}
+      POSTGRES_USER: ${POSTGRES_USER:-quikorder}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant, voir .env.example}
+    # Publié sur la boucle locale uniquement, pour le backend lancé avec mvnw (profil dev).
     ports:
-      - "5434:5432"
+      - "127.0.0.1:${POSTGRES_HOST_PORT:-5434}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+    networks:
+      - data
+
+  backend:
+    <<: *hardening
+    build: ./backend
+    image: quickorder-backend:local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-quikorder}
+      DB_USERNAME: ${POSTGRES_USER:-quikorder}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD manquant, voir .env.example}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET manquant, voir .env.example}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_FIRST_NAME: ${ADMIN_FIRST_NAME:-}
+      ADMIN_LAST_NAME: ${ADMIN_LAST_NAME:-}
+      MANAGER_EMAIL: ${MANAGER_EMAIL:-}
+      MANAGER_PASSWORD: ${MANAGER_PASSWORD:-}
+      MANAGER_FIRST_NAME: ${MANAGER_FIRST_NAME:-}
+      MANAGER_LAST_NAME: ${MANAGER_LAST_NAME:-}
+      MANAGER_RESET_PASSWORD: ${MANAGER_RESET_PASSWORD:-false}
+      GOOGLE_OAUTH_ENABLED: ${GOOGLE_OAUTH_ENABLED:-false}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      FRONTEND_BASE_URL: ${FRONTEND_BASE_URL:-http://localhost:4000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:4000}
+    # Aucun port publié : l'API passe par le frontend (/api), le port 8082 (métriques) reste interne.
+    expose:
+      - "8081"
+      - "8082"
+    # Système de fichiers en lecture seule ; Tomcat n'écrit que dans /tmp.
+    read_only: true
+    tmpfs:
+      - /tmp
+    # Le healthcheck (GET /readyz) est défini dans l'image.
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+    networks:
+      - data
+      - web
+
+  frontend:
+    <<: *hardening
+    build: ./frontend
+    image: quickorder-frontend:local
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      PORT: "4000"
+      BACKEND_URL: http://backend:8081
+      NG_ALLOWED_HOSTS: ${NG_ALLOWED_HOSTS:-localhost}
+    ports:
+      - "${FRONTEND_BIND:-127.0.0.1}:${FRONTEND_HOST_PORT:-4000}:4000"
+    read_only: true
+    # Le healthcheck (GET /healthz) est défini dans l'image.
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - web
+
+networks:
+  # PostgreSQL n'est joignable que par le backend.
+  data:
+  # Le frontend ne voit que le backend.
+  web:
 
 volumes:
   pgdata:

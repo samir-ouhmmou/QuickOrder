@@ -1,6 +1,11 @@
 package QuickOrder.Restauration.Services.SecurityServ;
 
+import QuickOrder.Restauration.Dto.InscriptionRequestDto;
 import QuickOrder.Restauration.Dto.LoginResponseDto;
+import QuickOrder.Restauration.Model.Client;
+import QuickOrder.Restauration.Model.Role;
+import org.springframework.dao.DataIntegrityViolationException;
+import java.util.Locale;
 import QuickOrder.Restauration.Dto.LoginrequestDto;
 import QuickOrder.Restauration.Model.Utilisateur;
 import QuickOrder.Restauration.Repository.UtilisateurRepo;
@@ -20,7 +25,9 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 public LoginResponseDto login(LoginrequestDto loginrequestDto){
-    Utilisateur utilisateur=utilisateurRepo.findByEmail(loginrequestDto.getEmail()).orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email ou mot de passe incorrect"));
+    // Les comptes sont enregistrés en minuscules (inscription, Google, initialiseurs).
+    String email = loginrequestDto.getEmail() == null ? "" : normaliserEmail(loginrequestDto.getEmail());
+    Utilisateur utilisateur=utilisateurRepo.findByEmail(email).orElseThrow(()->new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email ou mot de passe incorrect"));
       if(!Boolean.TRUE.equals(utilisateur.getActif())){
           throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email ou mot de passe incorrect");
       }
@@ -38,6 +45,31 @@ public LoginResponseDto login(LoginrequestDto loginrequestDto){
             utilisateur.getRole()
     );
    }
+
+    public Client inscrire(InscriptionRequestDto demande) {
+        String email = normaliserEmail(demande.email());
+        if (utilisateurRepo.existsByEmail(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Un compte existe déjà avec cet email.");
+        }
+
+        Client client = new Client();
+        client.setEmail(email);
+        client.setPrenom(demande.prenom().trim());
+        client.setNom(demande.nom().trim());
+        client.setMotDePass(passwordEncoder.encode(demande.motDePasse()));
+        client.setRole(Role.CLIENT);
+        client.setActif(true);
+        try {
+            return utilisateurRepo.saveAndFlush(client);
+        } catch (DataIntegrityViolationException e) {
+            // Deux inscriptions simultanées avec le même email : la contrainte unique tranche.
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Un compte existe déjà avec cet email.");
+        }
+    }
+
+    private static String normaliserEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
 
     private boolean passwordMatches(Utilisateur utilisateur, String rawPassword) {
         String storedPassword = utilisateur.getMotDePass();

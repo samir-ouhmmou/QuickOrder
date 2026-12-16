@@ -26,6 +26,11 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client
   },
   {
+    // Catalogue en direct : rendu à chaque requête, pas figé au build (le backend n'existe pas au build).
+    path: 'carte',
+    renderMode: RenderMode.Server
+  },
+  {
     path: 'plats/:categoryId',
     renderMode: RenderMode.Server
   },

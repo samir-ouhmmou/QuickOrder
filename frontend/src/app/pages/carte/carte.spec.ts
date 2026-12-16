@@ -28,7 +28,7 @@ describe('Carte', () => {
 
   function loadCatalogue(): void {
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/category').flush([
+    httpMock.expectOne('/api/category').flush([
       {
         id: 7,
         nom: 'Tajines',
@@ -48,7 +48,7 @@ describe('Carte', () => {
         imageUrl: null,
       },
     ]);
-    httpMock.expectOne('http://localhost:8081/api/plats').flush([
+    httpMock.expectOne('/api/plats').flush([
       {
         id: 12,
         nom: 'Tajine de poulet',
@@ -79,43 +79,51 @@ describe('Carte', () => {
     ]);
   }
 
-  it('loads categories and only displays available dishes', async () => {
+  it('shows categories first, each linking to its dishes, and counts only available dishes', async () => {
     loadCatalogue();
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(component).toBeTruthy();
     expect(component.loading()).toBe(false);
-    expect(fixture.nativeElement.textContent).toContain('Tajines');
-    expect(fixture.nativeElement.textContent).toContain('Tajine de poulet');
-    expect(fixture.nativeElement.textContent).toContain('Thé à la menthe');
-    expect(fixture.nativeElement.textContent).not.toContain('Tajine indisponible');
-    expect(fixture.nativeElement.querySelector('.dish-card img').getAttribute('src')).toBe(
-      '/images/plats/tajine.avif',
-    );
-    expect(fixture.nativeElement.querySelector('.dish-details').getAttribute('href')).toBe(
-      '/plat/12',
+    const cards = fixture.nativeElement.querySelectorAll('.category-card');
+    expect(cards).toHaveLength(2);
+    expect(cards[0].textContent).toContain('Tajines');
+    expect(cards[0].textContent).toContain('1 plat');
+    expect(fixture.nativeElement.textContent).not.toContain('Tajine de poulet');
+    expect(cards[0].querySelector('img').getAttribute('src')).toBe('/images/plats/tajine.avif');
+    expect(cards[0].querySelector('.dish-details').getAttribute('href')).toBe(
+      '/plats/7?category=Tajines',
     );
     expect(fixture.nativeElement.querySelector('.menu-cta').getAttribute('href')).toBe('/restaurant');
   });
 
-  it('searches accent-insensitively and filters by category', async () => {
+  it('hides categories without available dishes', async () => {
+    loadCatalogue();
+    await fixture.whenStable();
+
+    component.plats.update((plats) => plats.filter((plat) => plat.categorieId !== 8));
+    expect(component.categoryCards().map((card) => card.id)).toEqual([7]);
+  });
+
+  it('searches dishes accent-insensitively across all categories', async () => {
     loadCatalogue();
     await fixture.whenStable();
 
     component.searchTerm.set('the a la menthe');
+    fixture.detectChanges();
     expect(component.filteredPlats().map((plat) => plat.id)).toEqual([14]);
+    expect(fixture.nativeElement.querySelector('.category-card')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.dish-details').getAttribute('href')).toBe('/plat/14');
 
-    component.searchTerm.set('');
-    component.selectCategory(7);
+    component.searchTerm.set('tajine');
     expect(component.filteredPlats().map((plat) => plat.id)).toEqual([12]);
   });
 
   it('shows an error when the catalogue cannot be loaded', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
     fixture.detectChanges();
-    const categoriesRequest = httpMock.expectOne('http://localhost:8081/api/category');
-    httpMock.expectOne('http://localhost:8081/api/plats').flush([]);
+    const categoriesRequest = httpMock.expectOne('/api/category');
+    httpMock.expectOne('/api/plats').flush([]);
     categoriesRequest.error(new ProgressEvent('error'));
     await fixture.whenStable();
     expect(component.errorMessage()).toBeTruthy();

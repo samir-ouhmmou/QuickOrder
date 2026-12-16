@@ -38,8 +38,8 @@ describe('Restaurant', () => {
 
   it('shows only available dishes and updates the cart quantities and total', async () => {
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/category').flush(categories);
-    httpMock.expectOne('http://localhost:8081/api/plats/categorie/4').flush([
+    httpMock.expectOne('/api/category').flush(categories);
+    httpMock.expectOne('/api/plats/categorie/4').flush([
       {
         id: 12,
         nom: 'Tajine disponible',
@@ -73,11 +73,11 @@ describe('Restaurant', () => {
   it('sends dish ids and quantities, then displays the creation confirmation', async () => {
     sessionStorage.setItem('quickorder_token', 'client-token');
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/category').flush(categories);
-    httpMock.expectOne('http://localhost:8081/api/table/disponibles').flush([
+    httpMock.expectOne('/api/category').flush(categories);
+    httpMock.expectOne('/api/table/disponibles').flush([
       { id: 3, numero: 3, capacite: 4 },
     ]);
-    httpMock.expectOne('http://localhost:8081/api/plats/categorie/4').flush([
+    httpMock.expectOne('/api/plats/categorie/4').flush([
       { id: 12, nom: 'Tajine disponible', description: null, prix: 35, disponible: true },
     ]);
     await fixture.whenStable();
@@ -89,7 +89,7 @@ describe('Restaurant', () => {
     component.tableSelectionnee.set(3);
     component.creerCommande();
 
-    const request = httpMock.expectOne('http://localhost:8081/api/commande');
+    const request = httpMock.expectOne('/api/commande');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({
       commentaire: null,
@@ -116,9 +116,9 @@ describe('Restaurant', () => {
   it('shows backend errors when order creation fails', async () => {
     sessionStorage.setItem('quickorder_token', 'client-token');
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/category').flush(categories);
-    httpMock.expectOne('http://localhost:8081/api/table/disponibles').flush([]);
-    httpMock.expectOne('http://localhost:8081/api/plats/categorie/4').flush([
+    httpMock.expectOne('/api/category').flush(categories);
+    httpMock.expectOne('/api/table/disponibles').flush([]);
+    httpMock.expectOne('/api/plats/categorie/4').flush([
       { id: 12, nom: 'Tajine disponible', description: null, prix: 35, disponible: true },
     ]);
     await fixture.whenStable();
@@ -128,7 +128,7 @@ describe('Restaurant', () => {
     component.choisirModeCommande('A_EMPORTER');
     component.creerCommande();
     httpMock
-      .expectOne('http://localhost:8081/api/commande')
+      .expectOne('/api/commande')
       .flush({ detail: 'Le plat n’est plus disponible.' }, { status: 409, statusText: 'Conflict' });
     fixture.detectChanges();
 
@@ -139,11 +139,11 @@ describe('Restaurant', () => {
   it('requires an order mode and a table for on-site orders', async () => {
     sessionStorage.setItem('quickorder_token', 'client-token');
     fixture.detectChanges();
-    httpMock.expectOne('http://localhost:8081/api/category').flush(categories);
-    httpMock.expectOne('http://localhost:8081/api/table/disponibles').flush([
+    httpMock.expectOne('/api/category').flush(categories);
+    httpMock.expectOne('/api/table/disponibles').flush([
       { id: 3, numero: 3, capacite: 4 },
     ]);
-    httpMock.expectOne('http://localhost:8081/api/plats/categorie/4').flush([
+    httpMock.expectOne('/api/plats/categorie/4').flush([
       { id: 12, nom: 'Tajine disponible', description: null, prix: 35, disponible: true },
     ]);
     await fixture.whenStable();
@@ -156,11 +156,11 @@ describe('Restaurant', () => {
     component.choisirModeCommande('SUR_PLACE');
     component.creerCommande();
     expect(component.erreurCommande()).toBe('Choisissez une table pour manger sur place.');
-    httpMock.expectNone('http://localhost:8081/api/commande');
+    httpMock.expectNone('/api/commande');
 
     component.choisirModeCommande('A_EMPORTER');
     component.creerCommande();
-    const request = httpMock.expectOne('http://localhost:8081/api/commande');
+    const request = httpMock.expectOne('/api/commande');
     expect(request.request.body.modeCommande).toBe('A_EMPORTER');
     expect(request.request.body.tableRestaurant).toBeNull();
     request.flush({

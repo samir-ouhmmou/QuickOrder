@@ -22,9 +22,11 @@ export class Login {
   readonly requiresLoginForCart = this.route.snapshot.queryParamMap.has('returnUrl');
   readonly googleLoginError = this.route.snapshot.queryParamMap.has('googleError');
   readonly accessDenied = this.route.snapshot.queryParamMap.has('accessDenied');
+  readonly compteCree = this.route.snapshot.queryParamMap.has('inscrit');
 
   readonly form = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    // Prérempli après une inscription (ou depuis « email déjà utilisé »).
+    email: [this.route.snapshot.queryParamMap.get('email') ?? '', [Validators.required, Validators.email]],
     password: ['', [Validators.required, Validators.minLength(6)]],
     remember: [false],
   });

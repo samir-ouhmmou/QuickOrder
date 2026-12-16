@@ -1,0 +1,21 @@
+# Reconstruits dans l'image
+node_modules/
+dist/
+.angular/
+out-tsc/
+coverage/
+
+# Inutiles au build
+.git
+.gitignore
+.vscode/
+.idea/
+.tsupgrader
+Dockerfile
+.dockerignore
+README.md
+*.log
+
+# Secrets locaux : jamais dans l'image
+.env
+.env.*

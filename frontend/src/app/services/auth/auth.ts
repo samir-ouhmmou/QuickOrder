@@ -14,6 +14,13 @@ export interface LoginResponse {
   role: string;
 }
 
+export interface InscriptionRequest {
+  prenom: string;
+  nom: string;
+  email: string;
+  motDePasse: string;
+}
+
 export type AppRole = 'ADMIN' | 'GERANT' | 'CLIENT';
 
 const TOKEN_KEY = 'quickorder_token';
@@ -29,6 +36,11 @@ export class Auth {
     return this.http
       .post<LoginResponse>(`${API_BASE_URL}/auth/login`, { email, password })
       .pipe(tap((r) => this.saveSession(r.token, remember, r.role, `${r.prenom} ${r.nom}`.trim())));
+  }
+
+  /** Crée un compte client ; la connexion se fait ensuite sur la page de login. */
+  inscrire(demande: InscriptionRequest): Observable<{ id: number; email: string }> {
+    return this.http.post<{ id: number; email: string }>(`${API_BASE_URL}/auth/register`, demande);
   }
 
   googleLoginEnabled(): Observable<boolean> {

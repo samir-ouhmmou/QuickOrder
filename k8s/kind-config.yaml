@@ -1,0 +1,12 @@
+# Cluster local : kind create cluster --config k8s/kind-config.yaml
+# Le NodePort 30080 de Traefik est publié sur http://localhost:8080 (port 80 souvent déjà pris).
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: quickorder
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 8080
+        listenAddress: "127.0.0.1"
+        protocol: TCP

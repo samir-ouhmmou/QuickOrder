@@ -1,4 +1,25 @@
+# Secrets et configuration locale
 .env
+.env.*
+!.env.example
 backend/.env
+**/application-local.properties
+k8s/**/*.secret.yaml
+
+# IDE
 .idea/
+
+# Build
 target/
+
+# Fichiers de travail locaux
+FETCH_HEAD
+*.log
+build-log.txt
+run-log.txt
+
+# Secrets Kubernetes locaux (voir k8s/secrets.example.yaml)
+k8s/**/*.secret.env
+
+# Configuration IDE locale (peut contenir des identifiants de connexion)
+.vscode/settings.json
