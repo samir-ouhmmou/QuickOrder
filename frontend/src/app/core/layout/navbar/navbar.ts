@@ -1,5 +1,5 @@
 import { Component, HostListener, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../../services/auth/auth';
 
 interface NavLink {
@@ -16,6 +16,7 @@ interface NavLink {
 })
 export class Navbar {
   readonly auth = inject(Auth);
+  private readonly router = inject(Router);
   scrolled = signal(false);
   menuOpen = signal(false);
 
@@ -40,5 +41,11 @@ export class Navbar {
 
   closeMenu(): void {
     this.menuOpen.set(false);
+  }
+
+  logout(): void {
+    this.closeMenu();
+    this.auth.logout();
+    void this.router.navigateByUrl('/login');
   }
 }

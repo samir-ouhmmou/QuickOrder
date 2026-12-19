@@ -81,6 +81,43 @@ class GerantCommandeServiceTest {
         verify(paiementRepo, never()).findFirstByCommande_IdOrderByDatePaiementDesc(any());
     }
 
+    @Test
+    void marquerPayeeConserveLaDateDUnPaiementDejaValide() {
+        Commande commande = commande(EtatCommande.SERVIE);
+        LocalDateTime dateEncaissement = LocalDateTime.now().minusHours(1);
+        Paiement paiement = paiementAccepte(dateEncaissement);
+        when(commandeRepo.findById(5L)).thenReturn(Optional.of(commande));
+        when(paiementRepo.findFirstByCommande_IdOrderByDatePaiementDesc(5L)).thenReturn(Optional.of(paiement));
+        when(commandeRepo.save(commande)).thenReturn(commande);
+
+        service.changerStatut(5L, EtatCommande.PAYEE);
+
+        assertEquals(dateEncaissement, paiement.getDatePaiement());
+        assertEquals(EtatCommande.PAYEE, commande.getEtat());
+    }
+
+    @Test
+    void annulerUneCommandePayeeALAvanceRembourseLePaiement() {
+        Commande commande = commande(EtatCommande.EN_PREPARATION);
+        Paiement paiement = paiementAccepte(LocalDateTime.now());
+        when(commandeRepo.findById(5L)).thenReturn(Optional.of(commande));
+        when(paiementRepo.findFirstByCommande_IdOrderByDatePaiementDesc(5L)).thenReturn(Optional.of(paiement));
+        when(commandeRepo.save(commande)).thenReturn(commande);
+
+        service.changerStatut(5L, EtatCommande.ANNULEE);
+
+        assertEquals(EtatPaiement.REMBOURSE, paiement.getEtat());
+        assertEquals(EtatCommande.ANNULEE, commande.getEtat());
+        verify(paiementRepo).save(paiement);
+    }
+
+    private static Paiement paiementAccepte(LocalDateTime date) {
+        Paiement paiement = new Paiement();
+        paiement.setEtat(EtatPaiement.ACCEPTE);
+        paiement.setDatePaiement(date);
+        return paiement;
+    }
+
     private static Commande commande(EtatCommande etat) {
         Commande commande = new Commande();
         commande.setId(5L);
