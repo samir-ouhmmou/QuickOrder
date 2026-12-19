@@ -56,14 +56,71 @@
               />
               <span>
                 <strong>Carte bancaire</strong>
-                <small>Mode enregistré uniquement, sans débit en ligne.</small>
+                <small>Paiement en ligne simulé, sans débit.</small>
               </span>
             </label>
           </fieldset>
 
+          @if (mode() === 'CARTE') {
+            <form id="carte-form" class="card-form" [formGroup]="carteForm" (ngSubmit)="enregistrerPaiement()">
+              <label class="card-form__field" for="carte-titulaire">
+                Nom du titulaire
+                <input
+                  id="carte-titulaire"
+                  type="text"
+                  formControlName="titulaire"
+                  autocomplete="off"
+                  placeholder="Prénom Nom"
+                  [attr.aria-invalid]="champInvalide('titulaire')"
+                  aria-describedby="carte-titulaire-erreur"
+                />
+                <small id="carte-titulaire-erreur">{{ champInvalide('titulaire') ? 'Indiquez le nom du titulaire.' : '' }}</small>
+              </label>
+              <label class="card-form__field" for="carte-numero">
+                Numéro de carte
+                <input
+                  id="carte-numero"
+                  type="text"
+                  formControlName="numero"
+                  autocomplete="off"
+                  inputmode="numeric" maxlength="19" placeholder="4242 4242 4242 4242"
+                  [attr.aria-invalid]="champInvalide('numero')"
+                  aria-describedby="carte-numero-erreur"
+                />
+                <small id="carte-numero-erreur">{{ champInvalide('numero') ? 'Le numéro doit contenir 16 chiffres.' : '' }}</small>
+              </label>
+              <label class="card-form__field" for="carte-expiration">
+                Expiration (MM/AA)
+                <input
+                  id="carte-expiration"
+                  type="text"
+                  formControlName="expiration"
+                  autocomplete="off"
+                  inputmode="numeric" maxlength="5" placeholder="MM/AA"
+                  [attr.aria-invalid]="champInvalide('expiration')"
+                  aria-describedby="carte-expiration-erreur"
+                />
+                <small id="carte-expiration-erreur">{{ champInvalide('expiration') ? 'Date invalide ou carte expirée.' : '' }}</small>
+              </label>
+              <label class="card-form__field" for="carte-cvc">
+                CVC
+                <input
+                  id="carte-cvc"
+                  type="text"
+                  formControlName="cvc"
+                  autocomplete="off"
+                  inputmode="numeric" maxlength="3" placeholder="123"
+                  [attr.aria-invalid]="champInvalide('cvc')"
+                  aria-describedby="carte-cvc-erreur"
+                />
+                <small id="carte-cvc-erreur">{{ champInvalide('cvc') ? 'Le CVC contient 3 chiffres.' : '' }}</small>
+              </label>
+            </form>
+          }
+
           <p class="payment__notice" role="note">
-            Aucun paiement réel n’est effectué ici. Le paiement par carte nécessite l’intégration
-            d’un prestataire et reste en attente tant qu’il n’a pas été confirmé.
+            Simulation : aucun paiement réel n’est effectué ici. N’utilisez pas une vraie carte ;
+            les informations saisies ne sont ni envoyées ni enregistrées.
           </p>
 
           <button
@@ -72,7 +129,7 @@
             [disabled]="saving()"
             (click)="enregistrerPaiement()"
           >
-            {{ saving() ? 'Enregistrement…' : 'Enregistrer le mode de paiement' }}
+            {{ saving() ? 'Paiement…' : 'Payer ' + formatPrix(order.montantTotal) }}
           </button>
         } @else if (order.etatCommande === 'ANNULEE') {
           <p class="payment__error" role="alert">Cette commande a été annulée.</p>

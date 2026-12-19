@@ -36,7 +36,7 @@ describe('Paiement', () => {
     sessionStorage.clear();
   });
 
-  it('records the selected method and displays the pending, non-confirmed status', async () => {
+  it('validates the simulated card locally, then pays without sending card data', async () => {
     fixture.detectChanges();
     httpMock.expectOne('/api/paiement/commande/42').flush({
       commandeId: 42,
@@ -49,10 +49,22 @@ describe('Paiement', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('125,50');
-    expect(fixture.nativeElement.textContent).toContain('Aucun paiement réel n’est effectué ici.');
+    expect(fixture.nativeElement.textContent).toContain('aucun paiement réel n’est effectué ici');
 
-    fixture.componentInstance.choisirMode('CARTE');
-    fixture.componentInstance.enregistrerPaiement();
+    const component = fixture.componentInstance;
+    component.choisirMode('CARTE');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.card-form input').length).toBe(4);
+
+    const carte = { titulaire: 'Client Test', numero: '4242 4242 4242 4242', expiration: '12/99', cvc: '123' };
+    for (const invalide of [{ numero: '4242' }, { expiration: '13/99' }, { expiration: '01/20' }, { cvc: '12' }]) {
+      component.carteForm.setValue({ ...carte, ...invalide });
+      component.enregistrerPaiement();
+      httpMock.expectNone('/api/paiement');
+    }
+
+    component.carteForm.setValue(carte);
+    component.enregistrerPaiement();
     const request = httpMock.expectOne('/api/paiement');
     expect(request.request.method).toBe('POST');
     expect(request.request.body).toEqual({ commandeId: 42, mode: 'CARTE' });
@@ -61,15 +73,16 @@ describe('Paiement', () => {
       commandeId: 42,
       montant: 125.5,
       mode: 'CARTE',
-      etat: 'EN_ATTENTE',
+      etat: 'ACCEPTE',
       datePaiement: '2026-12-06T14:30:00',
     });
     await fixture.whenStable();
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.commande()?.paiement?.etat).toBe('EN_ATTENTE');
-    expect(fixture.nativeElement.textContent).toContain('En attente — aucun paiement confirmé');
+    expect(fixture.componentInstance.commande()?.paiement?.etat).toBe('ACCEPTE');
+    expect(fixture.nativeElement.textContent).toContain('Paiement accepté');
     expect(fixture.nativeElement.textContent).toContain('Carte bancaire');
+    expect(component.carteForm.value.numero).toBe('');
   });
 
   it('requires a payment mode before sending a request', async () => {

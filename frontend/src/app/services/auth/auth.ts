@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
-import { inject, Injectable, PLATFORM_ID } from '@angular/core';
+import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { API_BASE_URL } from '../../core/api';
 
@@ -31,6 +31,8 @@ const NAME_KEY = 'quickorder_name';
 export class Auth {
   private readonly http = inject(HttpClient);
   private readonly platformId = inject(PLATFORM_ID);
+  // Le stockage du navigateur n'est pas réactif : ce compteur rafraîchit les vues qui lisent la session.
+  private readonly sessionVersion = signal(0);
 
   login(email: string, password: string, remember: boolean): Observable<LoginResponse> {
     return this.http
@@ -52,6 +54,7 @@ export class Auth {
   }
 
   getToken(): string | null {
+    this.sessionVersion();
     if (!isPlatformBrowser(this.platformId)) return null;
     return localStorage.getItem(TOKEN_KEY) ?? sessionStorage.getItem(TOKEN_KEY);
   }
@@ -121,6 +124,7 @@ export class Auth {
       localStorage.removeItem(key);
       sessionStorage.removeItem(key);
     }
+    this.sessionVersion.update((version) => version + 1);
   }
 
   private saveSession(
@@ -136,6 +140,7 @@ export class Auth {
     storage.setItem(TOKEN_KEY, token);
     if (role) storage.setItem(ROLE_KEY, role);
     if (name) storage.setItem(NAME_KEY, name);
+    this.sessionVersion.update((version) => version + 1);
   }
 
   // Cas Google : on lit le rôle dans le payload du JWT

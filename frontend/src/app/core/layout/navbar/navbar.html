@@ -45,7 +45,11 @@
         <a class="navbar__link" routerLink="/client/profil" (click)="closeMenu()">Mon profil</a>
       }
 
-      <a class="btn btn-accent" routerLink="/login" fragment="contact" >Se connecter</a>
+      @if (auth.getToken()) {
+        <button class="btn btn-accent" type="button" (click)="logout()">Se déconnecter</button>
+      } @else {
+        <a class="btn btn-accent" routerLink="/login" fragment="contact" >Se connecter</a>
+      }
     </nav>
   </div>
 </header>
