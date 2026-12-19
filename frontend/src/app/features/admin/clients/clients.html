@@ -1,0 +1,243 @@
+<div class="clients-page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">ADMINISTRATION</span>
+      <h1>Gestion des clients</h1>
+      <p>Consultez et suivez les informations de vos clients.</p>
+    </div>
+
+    <button class="refresh-btn" (click)="resetSearch()">
+      ↻ Actualiser
+    </button>
+  </div>
+
+  <!-- STATISTIQUES -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div>
+        <span>Total clients</span>
+        <h2>{{ totalClients }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card active-card">
+      <div class="stat-icon">✓</div>
+      <div>
+        <span>Clients actifs</span>
+        <h2>{{ activeClients }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card inactive-card">
+      <div class="stat-icon">○</div>
+      <div>
+        <span>Clients inactifs</span>
+        <h2>{{ inactiveClients }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TABLEAU -->
+  <div class="clients-container">
+
+    <div class="table-header">
+      <div>
+        <h2>Liste des clients</h2>
+        <p>Retrouvez tous les clients enregistrés.</p>
+      </div>
+
+      <div class="search-box">
+        <input
+          type="text"
+          placeholder="Rechercher un client..."
+          [(ngModel)]="keyword"
+          (keyup.enter)="search()"
+        />
+
+        <button (click)="search()">⌕</button>
+      </div>
+    </div>
+
+    @if (errorMessage()) {
+    <div class="error-message">
+      {{ errorMessage() }}
+    </div>
+    }
+
+    @if (loading()) {
+    <div class="loading">
+      Chargement des clients...
+    </div>
+    } @else {
+
+    @if (clients().length > 0) {
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+        <tr>
+          <th>CLIENT</th>
+          <th>EMAIL</th>
+          <th>POINTS D'ACHAT</th>
+          <th>STATUT</th>
+          <th>ACTIONS</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (client of clients(); track client.id) {
+        <tr>
+
+          <td>
+            <div class="client-info">
+              <div class="avatar">
+                {{ client.prenom.charAt(0) }}{{ client.nom.charAt(0) }}
+              </div>
+
+              <div>
+                <strong>
+                  {{ client.prenom }} {{ client.nom }}
+                </strong>
+                <small>#{{ client.id }}</small>
+              </div>
+            </div>
+          </td>
+
+          <td>{{ client.email }}</td>
+
+          <td>
+                    <span class="points">
+                      ⭐ {{ client.pointAchat }}
+                    </span>
+          </td>
+
+          <td>
+                    <span
+                      class="status"
+                      [class.status-active]="client.actif"
+                      [class.status-inactive]="!client.actif"
+                    >
+                      {{ client.actif ? 'Actif' : 'Inactif' }}
+                    </span>
+          </td>
+
+          <td>
+            <button
+              class="details-btn"
+              (click)="viewDetails(client.id)"
+            >
+              Voir détails →
+            </button>
+          </td>
+
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+
+    } @else {
+
+    <div class="empty-state">
+      <div>👥</div>
+      <h3>Aucun client trouvé</h3>
+      <p>Aucun client ne correspond à votre recherche.</p>
+      <button (click)="resetSearch()">Afficher tous les clients</button>
+    </div>
+
+    }
+
+    }
+
+  </div>
+
+  <!-- MODALE DETAILS CLIENT -->
+  @if (selectedClient(); as client) {
+
+  <div class="modal-overlay" (click)="closeDetails()">
+
+    <div class="client-modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">PROFIL CLIENT</span>
+          <h2>Détails du client</h2>
+        </div>
+
+        <button class="close-btn" (click)="closeDetails()">✕</button>
+      </div>
+
+      <div class="profile-header">
+        <div class="profile-avatar">
+          {{ client.prenom.charAt(0) }}{{ client.nom.charAt(0) }}
+        </div>
+
+        <div>
+          <h3>{{ client.prenom }} {{ client.nom }}</h3>
+          <p>Client #{{ client.id }}</p>
+
+          <span
+            class="status"
+            [class.status-active]="client.actif"
+            [class.status-inactive]="!client.actif"
+          >
+              {{ client.actif ? 'Compte actif' : 'Compte inactif' }}
+            </span>
+        </div>
+      </div>
+
+      <div class="details-section">
+        <h4>Informations personnelles</h4>
+
+        <div class="detail-row">
+          <span>Nom complet</span>
+          <strong>{{ client.prenom }} {{ client.nom }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Adresse email</span>
+          <strong>{{ client.email }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Identifiant</span>
+          <strong>#{{ client.id }}</strong>
+        </div>
+      </div>
+
+      <div class="details-section">
+        <h4>Activité du client</h4>
+
+        <div class="activity-grid">
+
+          <div class="activity-card">
+            <span>⭐</span>
+            <strong>{{ client.pointAchat }}</strong>
+            <small>Points d'achat</small>
+          </div>
+
+          <div class="activity-card">
+            <span>🛍️</span>
+            <strong>{{ client.nombreCommandes }}</strong>
+            <small>Commandes</small>
+          </div>
+
+        </div>
+      </div>
+
+      <button class="modal-close" (click)="closeDetails()">
+        Fermer
+      </button>
+
+    </div>
+
+  </div>
+
+  }
+
+</div>

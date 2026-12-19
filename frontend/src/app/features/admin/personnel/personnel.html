@@ -1,0 +1,304 @@
+<div class="personnel-page">
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">ADMINISTRATION</span>
+      <h1>Gestion du personnel</h1>
+      <p>Gérez les comptes et les accès de votre équipe.</p>
+    </div>
+
+    <div class="header-actions">
+      <button class="refresh-btn" (click)="refresh()">↻ Actualiser</button>
+      <button class="add-btn" (click)="openAddModal()">＋ Ajouter un employé</button>
+    </div>
+  </div>
+
+  <!-- MESSAGES -->
+  @if (successMessage()) {
+  <div class="success-message">✓ {{ successMessage() }}</div>
+  }
+
+  @if (errorMessage() && !showModal()) {
+  <div class="error-message">{{ errorMessage() }}</div>
+  }
+
+  <!-- STATISTIQUES -->
+  <div class="stats-grid">
+
+    <div class="stat-card">
+      <div class="stat-icon">👥</div>
+      <div>
+        <span>Total employés</span>
+        <h2>{{ totalPersonnel }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card active-card">
+      <div class="stat-icon">✓</div>
+      <div>
+        <span>Comptes actifs</span>
+        <h2>{{ activePersonnel }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card inactive-card">
+      <div class="stat-icon">○</div>
+      <div>
+        <span>Comptes inactifs</span>
+        <h2>{{ inactivePersonnel }}</h2>
+      </div>
+    </div>
+
+    <div class="stat-card manager-card">
+      <div class="stat-icon">♛</div>
+      <div>
+        <span>Gérants</span>
+        <h2>{{ gerants }}</h2>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TABLEAU -->
+  <div class="personnel-container">
+
+    <div class="table-header">
+      <div>
+        <h2>Équipe du restaurant</h2>
+        <p>Liste des comptes du personnel.</p>
+      </div>
+
+      <div class="filters">
+
+        <div class="search-box">
+          <input
+            type="text"
+            placeholder="Rechercher un employé..."
+            [(ngModel)]="keyword"
+          />
+          <span>⌕</span>
+        </div>
+
+        <select [(ngModel)]="roleFilter">
+          <option value="TOUS">Tous les rôles</option>
+          <option value="GERANT">Gérant</option>
+          <option value="CUISINIER">Cuisinier</option>
+          <option value="SERVEUR">Serveur</option>
+          <option value="CAISSIER">Caissier</option>
+        </select>
+
+      </div>
+    </div>
+
+    @if (loading()) {
+    <div class="loading">Chargement du personnel...</div>
+    } @else {
+
+    @if (filteredPersonnel.length > 0) {
+
+    <div class="table-responsive">
+      <table>
+        <thead>
+        <tr>
+          <th>EMPLOYÉ</th>
+          <th>EMAIL</th>
+          <th>RÔLE</th>
+          <th>STATUT</th>
+          <th>ACTIONS</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        @for (person of filteredPersonnel; track person.id) {
+        <tr>
+          <td>
+            <div class="person-info">
+              <div class="avatar">
+                {{ person.prenom.charAt(0) }}{{ person.nom.charAt(0) }}
+              </div>
+
+              <div>
+                <strong>{{ person.prenom }} {{ person.nom }}</strong>
+                <small>#{{ person.id }}</small>
+              </div>
+            </div>
+          </td>
+
+          <td>{{ person.email }}</td>
+
+          <td>
+                    <span class="role-badge" [class]="'role-badge role-' + person.role.toLowerCase()">
+                      {{ getRoleLabel(person.role) }}
+                    </span>
+          </td>
+
+          <td>
+                    <span
+                      class="status"
+                      [class.status-active]="person.actif"
+                      [class.status-inactive]="!person.actif"
+                    >
+                      {{ person.actif ? 'Actif' : 'Inactif' }}
+                    </span>
+          </td>
+
+          <td>
+            <div class="actions">
+              <button
+                class="edit-btn"
+                title="Modifier"
+                (click)="openEditModal(person)"
+              >
+                ✎
+              </button>
+
+              <button
+                class="toggle-btn"
+                [title]="person.actif ? 'Désactiver' : 'Activer'"
+                (click)="toggleStatus(person)"
+              >
+                {{ person.actif ? '⊘' : '✓' }}
+              </button>
+
+              <button
+                class="delete-btn"
+                title="Supprimer"
+                (click)="deletePersonnel(person)"
+              >
+                🗑
+              </button>
+            </div>
+          </td>
+        </tr>
+        }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="table-footer">
+      {{ filteredPersonnel.length }} employé(s) affiché(s)
+    </div>
+
+    } @else {
+
+    <div class="empty-state">
+      <div>👥</div>
+      <h3>Aucun employé trouvé</h3>
+      <p>Aucun employé ne correspond à votre recherche.</p>
+      <button (click)="refresh()">Afficher tout le personnel</button>
+    </div>
+
+    }
+    }
+
+  </div>
+
+  <!-- MODALE AJOUT / MODIFICATION -->
+  @if (showModal()) {
+
+  <div class="modal-overlay" (click)="closeModal()">
+
+    <div class="personnel-modal" (click)="$event.stopPropagation()">
+
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">GESTION DU PERSONNEL</span>
+          <h2>{{ editingId() === null ? 'Ajouter un employé' : 'Modifier un employé' }}</h2>
+          <p>Renseignez les informations du membre de votre équipe.</p>
+        </div>
+
+        <button class="close-btn" (click)="closeModal()">✕</button>
+      </div>
+
+      @if (errorMessage()) {
+      <div class="error-message">{{ errorMessage() }}</div>
+      }
+
+      <form (ngSubmit)="savePersonnel()">
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Prénom *</label>
+            <input
+              type="text"
+              name="prenom"
+              [(ngModel)]="form.prenom"
+              placeholder="Ex : Youssef"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label>Nom *</label>
+            <input
+              type="text"
+              name="nom"
+              [(ngModel)]="form.nom"
+              placeholder="Ex : Alami"
+              required
+            />
+          </div>
+
+          <div class="form-group full-width">
+            <label>Adresse email *</label>
+            <input
+              type="email"
+              name="email"
+              [(ngModel)]="form.email"
+              placeholder="exemple@quickorder.ma"
+              required
+            />
+          </div>
+
+          <div class="form-group full-width">
+            <label>
+              Mot de passe
+              @if (editingId() === null) {
+              *
+              } @else {
+              <small>(laisser vide pour conserver l'ancien)</small>
+              }
+            </label>
+
+            <input
+              type="password"
+              name="motDePasse"
+              [(ngModel)]="form.motDePasse"
+              placeholder="Minimum 8 caractères"
+              [required]="editingId() === null"
+              minlength="8"
+            />
+          </div>
+
+          <div class="form-group full-width">
+            <label>Rôle de l'employé *</label>
+
+            <select name="role" [(ngModel)]="form.role" required>
+              <option value="GERANT">Gérant</option>
+              <option value="CUISINIER">Cuisinier</option>
+              <option value="SERVEUR">Serveur</option>
+              <option value="CAISSIER">Caissier</option>
+            </select>
+          </div>
+
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="cancel-btn" (click)="closeModal()">
+            Annuler
+          </button>
+
+          <button type="submit" class="save-btn" [disabled]="loading()">
+            {{ loading() ? 'Enregistrement...' : editingId() === null ? 'Créer le compte' : 'Enregistrer les modifications' }}
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </div>
+  }
+
+</div>
