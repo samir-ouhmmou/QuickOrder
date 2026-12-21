@@ -6,4 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface MouvementStockRepo extends JpaRepository<MouvementStock,Long> {
+    boolean existsByUtilisateur_Id(Long utilisateurId);
 }

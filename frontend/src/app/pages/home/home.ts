@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { I18nService } from '../../services/i18n.service';
 import { Hero } from './sections/hero/hero';
 import { Chefs } from './sections/chefs/chefs';
 
@@ -27,46 +28,45 @@ interface Testimonial {
   styleUrl: './home.css',
 })
 export class Home {
-  readonly services: Service[] = [
+  readonly i18n = inject(I18nService);
+
+  readonly services = computed<Service[]>(() => [
     {
       number: '01',
-      title: 'Weddings & celebrations',
-      description:
-        'A generous Moroccan table, thoughtfully prepared for the moments you want to remember.',
+      title: this.i18n.t('home.service1Title'),
+      description: this.i18n.t('home.service1Desc'),
     },
     {
       number: '02',
-      title: 'Private gatherings',
-      description:
-        'Bring family and friends together over traditional dishes made for sharing.',
+      title: this.i18n.t('home.service2Title'),
+      description: this.i18n.t('home.service2Desc'),
     },
     {
       number: '03',
-      title: 'Corporate events',
-      description:
-        'Give your guests a warm welcome with authentic flavours and attentive service.',
+      title: this.i18n.t('home.service3Title'),
+      description: this.i18n.t('home.service3Desc'),
     },
-  ];
+  ]);
 
-  readonly gallery: GalleryImage[] = [
-    { src: '/images/plats/tajine.avif', alt: 'Moroccan tajine served at the table', title: 'Slow-cooked tajine' },
-    { src: '/images/plats/pastilla.avif', alt: 'Golden Moroccan pastilla', title: 'Golden pastilla' },
-    { src: '/images/plats/conscous.avif', alt: 'A traditional couscous dish', title: 'Friday couscous' },
-    { src: '/images/plats/na3na3.avif', alt: 'Fresh mint tea', title: 'Mint tea' },
-  ];
+  readonly gallery = computed<GalleryImage[]>(() => [
+    { src: '/images/plats/tajine.avif', alt: this.i18n.t('home.gallery1'), title: this.i18n.t('home.gallery1') },
+    { src: '/images/plats/pastilla.avif', alt: this.i18n.t('home.gallery2'), title: this.i18n.t('home.gallery2') },
+    { src: '/images/plats/conscous.avif', alt: this.i18n.t('home.gallery3'), title: this.i18n.t('home.gallery3') },
+    { src: '/images/plats/na3na3.avif', alt: this.i18n.t('home.gallery4'), title: this.i18n.t('home.gallery4') },
+  ]);
 
-  readonly testimonials: Testimonial[] = [
+  readonly testimonials = computed<Testimonial[]>(() => [
     {
-      quote: 'Beautifully presented dishes and generous flavours made our family celebration feel truly special.',
-      occasion: 'A family celebration',
+      quote: this.i18n.t('home.testi1Quote'),
+      occasion: this.i18n.t('home.testi1Occasion'),
     },
     {
-      quote: 'The warm welcome and traditional menu brought everyone together around the table.',
-      occasion: 'A private gathering',
+      quote: this.i18n.t('home.testi2Quote'),
+      occasion: this.i18n.t('home.testi2Occasion'),
     },
     {
-      quote: 'A memorable way to share Moroccan cuisine with our guests.',
-      occasion: 'A special event',
+      quote: this.i18n.t('home.testi3Quote'),
+      occasion: this.i18n.t('home.testi3Occasion'),
     },
-  ];
+  ]);
 }

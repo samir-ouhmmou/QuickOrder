@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
@@ -39,10 +40,11 @@ public class PatiementController {
     @PostMapping
     public ResponseEntity<PaiementResponseDto> enregistrerModePaiement(
             Authentication authentication,
+            @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
             @RequestBody PaiementRequestDto request
     ) {
         Client client = clientConnecte(authentication);
-        return ResponseEntity.ok(paiementService.enregistrerModePaiement(request, client.getId()));
+        return ResponseEntity.ok(paiementService.enregistrerModePaiement(request, client.getId(), idempotencyKey));
     }
 
     private Client clientConnecte(Authentication authentication) {

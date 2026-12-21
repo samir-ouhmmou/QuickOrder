@@ -1,6 +1,7 @@
 package QuickOrder.Restauration.Controller.Gerant;
 
 import QuickOrder.Restauration.Dto.Gerant.GerantCommandeDTO;
+import QuickOrder.Restauration.Dto.PageResponseDto;
 import QuickOrder.Restauration.Model.EtatCommande;
 import QuickOrder.Restauration.Services.Gerant.GerantCommandeService;
 import lombok.RequiredArgsConstructor;
@@ -20,6 +21,16 @@ public class GerantCommandeController {
     @GetMapping
     public ResponseEntity<List<GerantCommandeDTO>> getAllCommandes() {
         return ResponseEntity.ok(gerantCommandeService.getAllCommandes());
+    }
+
+    @GetMapping("/page")
+    public ResponseEntity<PageResponseDto<GerantCommandeDTO>> getCommandesPage(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) EtatCommande etat,
+            @RequestParam(required = false) String keyword
+    ) {
+        return ResponseEntity.ok(gerantCommandeService.getCommandesPage(page, size, etat, keyword));
     }
 
     @GetMapping("/{id}")

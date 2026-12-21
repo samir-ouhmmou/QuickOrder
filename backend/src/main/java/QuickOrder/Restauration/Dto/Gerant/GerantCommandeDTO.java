@@ -1,6 +1,7 @@
 package QuickOrder.Restauration.Dto.Gerant;
 
 import QuickOrder.Restauration.Model.EtatCommande;
+import QuickOrder.Restauration.Model.ModeCommande;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -19,6 +20,8 @@ public class GerantCommandeDTO {
     private EtatCommande etat;
     private BigDecimal montantTotal;
     private String commentaire;
+    private ModeCommande modeCommande;
+    private String adresseLivraison;
     private String nomClient;
     private Integer numeroTable;
     private List<LigneCommandeDTO> lignes;
@@ -32,5 +35,6 @@ public class GerantCommandeDTO {
         private Integer quantite;
         private BigDecimal prixUnitaire;
         private BigDecimal sousTotal;
+        private Boolean gratuite;
     }
 }

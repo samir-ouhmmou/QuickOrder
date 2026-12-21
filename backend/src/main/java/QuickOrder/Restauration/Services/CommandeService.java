@@ -9,6 +9,13 @@ import java.util.List;
 public interface CommandeService {
     Commande creerCommande(Commande commande);
 
+    default Commande creerCommande(Commande commande, String idempotencyKey) {
+        if (commande != null && idempotencyKey != null && !idempotencyKey.isBlank()) {
+            commande.setIdempotencyKey(idempotencyKey.trim());
+        }
+        return creerCommande(commande);
+    }
+
     List<Commande> consulterCommandes();
 
     Commande consulterCommandeParId(Long id);

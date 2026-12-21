@@ -68,7 +68,9 @@ public class LigneCommandeServiceImpl implements LigneCommandeService {
             ligne.setId(null);
             ligne.setCommande(commande);
             ligne.setPlat(plat);
-            ligne.setPrixUnitaire(plat.getPrix());
+            ligne.setPrixUnitaire(Boolean.TRUE.equals(ligne.getGratuite())
+                    ? BigDecimal.ZERO
+                    : plat.getPrix());
             montantTotal = montantTotal.add(ligne.calculerSousTotal());
             nouvellesLignes.add(ligne);
         }

@@ -2,6 +2,7 @@ package QuickOrder.Restauration.Controller.Admin;
 
 import QuickOrder.Restauration.Dto.Client.ClientDetailDTO;
 import QuickOrder.Restauration.Dto.Client.ClientResponseDTO;
+import QuickOrder.Restauration.Dto.PageResponseDto;
 import QuickOrder.Restauration.Services.Admin.AdminClientServiceImpl;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +20,16 @@ public class AdminClientController {
         List<ClientResponseDTO> clients=adminClientService.getAllClients();
         return ResponseEntity.ok(clients);
 
+    }
+
+    @GetMapping("/page")
+    public ResponseEntity<PageResponseDto<ClientResponseDTO>> getClientsPage(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Boolean actif
+    ) {
+        return ResponseEntity.ok(adminClientService.getClientsPage(page, size, keyword, actif));
     }
     @GetMapping("/{id}")
     public ResponseEntity<ClientDetailDTO> getClientById(@PathVariable Long id){

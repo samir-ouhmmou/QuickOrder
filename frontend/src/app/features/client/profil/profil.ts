@@ -2,6 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ClientProfilDto, ClientProfilService } from '../../../services/client/client-profil.service';
+import { I18nService } from '../../../services/i18n.service';
 
 @Component({
   selector: 'app-client-profil',
@@ -13,6 +14,7 @@ import { ClientProfilDto, ClientProfilService } from '../../../services/client/c
 export class ProfilClient implements OnInit {
   private readonly profilService = inject(ClientProfilService);
   private readonly formBuilder = inject(FormBuilder);
+  readonly i18n = inject(I18nService);
 
   readonly profil = signal<ClientProfilDto | null>(null);
   readonly loading = signal(true);

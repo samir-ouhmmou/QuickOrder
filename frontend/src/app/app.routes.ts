@@ -1,49 +1,70 @@
 import { Routes } from '@angular/router';
-import { JwtTest } from './features/jwt-test/jwt-test';
 import { Home } from './pages/home/home';
-import { Carte } from './pages/carte/carte';
-import { DetailsPlat } from './pages/details-plat/details-plat';
-import { Plats } from './pages/plat/plat';
-import { Login } from './pages/login/login';
-import { Inscription } from './pages/inscription/inscription';
-import { GoogleCallback } from './pages/login/google-callback';
-import { Restaurant } from './pages/restaurant/restaurant';
-import { HistoriqueCommandes } from './features/client/commandes/historique/historique';
-import { ProfilClient } from './features/client/profil/profil';
 import { roleGuard } from './pages/carte/guards/role';
-import { Dashboard } from './features/admin/dashboard/dashboard';
-import { GerantDashboard } from './features/gerant/dashboard/dashboard';
-import { GerantCommandes } from './features/gerant/commandes/commandes';
-import { AdminLayout } from './core/layout/admin-layout/admin-layout';
-import { Gerant } from './pages/gerant/gerant';
 import { clientGuard } from './services/auth/client.guard';
 import { managerGuard } from './services/auth/manager.guard';
-import { Paiement } from './features/client/paiement/paiement';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'Dar Dmana | Authentic Moroccan Catering' },
-  { path: 'carte', component: Carte },
-  { path: 'plat/:id', component: DetailsPlat, title: 'Détails du plat | Dar Dmana' },
-  { path: 'plats/:categoryId', component: Plats },
-  { path: 'login', component: Login },
-  { path: 'inscription', component: Inscription, title: 'Créer un compte | Dar Dmana' },
-  { path: 'restaurant', component: Restaurant },
-  { path: 'paiement/:commandeId', component: Paiement, title: 'Paiement | Dar Dmana' },
+  {
+    path: 'carte',
+    loadComponent: () => import('./pages/carte/carte').then((m) => m.Carte),
+    title: 'Notre carte | Dar Dmana',
+  },
+  {
+    path: 'plat/:id',
+    loadComponent: () => import('./pages/details-plat/details-plat').then((m) => m.DetailsPlat),
+    title: 'Détails du plat | Dar Dmana',
+  },
+  {
+    path: 'plats/:categoryId',
+    loadComponent: () => import('./pages/plat/plat').then((m) => m.Plats),
+    title: 'Plats | Dar Dmana',
+  },
+  {
+    path: 'login',
+    loadComponent: () => import('./pages/login/login').then((m) => m.Login),
+    title: 'Connexion | Dar Dmana',
+  },
+  {
+    path: 'inscription',
+    loadComponent: () => import('./pages/inscription/inscription').then((m) => m.Inscription),
+    title: 'Créer un compte | Dar Dmana',
+  },
+  {
+    path: 'restaurant',
+    loadComponent: () => import('./pages/restaurant/restaurant').then((m) => m.Restaurant),
+    title: 'Commander | Dar Dmana',
+  },
+  {
+    path: 'paiement/:commandeId',
+    loadComponent: () => import('./features/client/paiement/paiement').then((m) => m.Paiement),
+    title: 'Paiement | Dar Dmana',
+  },
+  {
+    path: 'commande/:id/suivi',
+    loadComponent: () =>
+      import('./features/client/commandes/suivi/suivi').then((m) => m.SuiviCommande),
+    title: 'Suivi de commande | Dar Dmana',
+  },
   {
     path: 'client/historique',
-    component: HistoriqueCommandes,
+    loadComponent: () =>
+      import('./features/client/commandes/historique/historique').then(
+        (m) => m.HistoriqueCommandes,
+      ),
     canActivate: [clientGuard],
     title: 'Mes commandes | Dar Dmana',
   },
   {
     path: 'client/profil',
-    component: ProfilClient,
+    loadComponent: () => import('./features/client/profil/profil').then((m) => m.ProfilClient),
     canActivate: [clientGuard],
     title: 'Mon profil | Dar Dmana',
   },
   {
     path: 'gerant/dashboard',
-    component: Gerant,
+    loadComponent: () => import('./pages/gerant/gerant').then((m) => m.Gerant),
     canActivate: [managerGuard],
     title: 'Vue d’ensemble | Dar Dmana',
   },
@@ -54,60 +75,84 @@ export const routes: Routes = [
       {
         path: '',
         pathMatch: 'full',
-        component: Gerant,
+        loadComponent: () => import('./pages/gerant/gerant').then((m) => m.Gerant),
         title: 'Gestion du restaurant | Dar Dmana',
       },
       {
         path: 'dashboard',
-        component: GerantDashboard,
+        loadComponent: () =>
+          import('./features/gerant/dashboard/dashboard').then((m) => m.GerantDashboard),
         title: 'Tableau de bord gérant | Dar Dmana',
       },
       {
         path: 'commandes',
-        component: GerantCommandes,
+        loadComponent: () =>
+          import('./features/gerant/commandes/commandes').then((m) => m.GerantCommandes),
         title: 'Gestion des commandes | Dar Dmana',
       },
     ],
   },
   {
     path: 'gerant/plats',
-    component: Gerant,
+    loadComponent: () => import('./pages/gerant/gerant').then((m) => m.Gerant),
     canActivate: [managerGuard],
     title: 'Gestion des plats | Dar Dmana',
   },
   {
     path: 'gerant/tables',
-    component: Gerant,
+    loadComponent: () => import('./pages/gerant/gerant').then((m) => m.Gerant),
     canActivate: [managerGuard],
     title: 'Gestion des tables | Dar Dmana',
   },
   {
     path: 'gerant/stock',
-    component: Gerant,
+    loadComponent: () => import('./pages/gerant/gerant').then((m) => m.Gerant),
     canActivate: [managerGuard],
     title: 'Gestion du stock | Dar Dmana',
   },
   {
     path: 'gerant/paiements',
-    component: Gerant,
+    loadComponent: () => import('./pages/gerant/gerant').then((m) => m.Gerant),
     canActivate: [managerGuard],
     title: 'Gestion des paiements | Dar Dmana',
   },
-  { path: 'auth/callback', component: GoogleCallback },
-  { path: 'jwt-test', component: JwtTest },
+  {
+    path: 'auth/callback',
+    loadComponent: () =>
+      import('./pages/login/google-callback').then((m) => m.GoogleCallback),
+  },
+  {
+    path: 'jwt-test',
+    loadComponent: () => import('./features/jwt-test/jwt-test').then((m) => m.JwtTest),
+  },
 
   {
     path: 'admin',
-    component: AdminLayout,
+    loadComponent: () =>
+      import('./core/layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
     canActivate: [roleGuard('ADMIN')],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
         path: 'dashboard',
         title: 'Tableau de bord | Dar Dmana',
-        component: Dashboard,
+        loadComponent: () => import('./features/admin/dashboard/dashboard').then((m) => m.Dashboard),
       },
-      // les autres pages ici
+      {
+        path: 'clients',
+        title: 'Gestion des clients | Dar Dmana',
+        loadComponent: () => import('./features/admin/clients/client').then((m) => m.AdminClients),
+      },
+      {
+        path: 'personnel',
+        title: 'Gestion du personnel | Dar Dmana',
+        loadComponent: () => import('./features/admin/personnel/personnel').then((m) => m.Personnel),
+      },
+      {
+        path: 'utilisateurs',
+        redirectTo: 'personnel',
+        pathMatch: 'full',
+      },
     ],
   },
 

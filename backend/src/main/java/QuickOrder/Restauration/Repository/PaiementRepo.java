@@ -14,6 +14,7 @@ import java.util.Optional;
 @Repository
 public interface PaiementRepo extends JpaRepository<Paiement, Long> {
     Optional<Paiement> findFirstByCommande_IdOrderByDatePaiementDesc(Long commandeId);
+    Optional<Paiement> findByIdempotencyKeyAndCommande_Client_Id(String idempotencyKey, Long clientId);
 
     @Query("select coalesce(sum(p.montant), 0) from Paiement p "
             + "where p.datePaiement >= :debut and p.datePaiement < :fin "

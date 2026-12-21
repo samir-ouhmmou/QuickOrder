@@ -29,6 +29,10 @@ export class Personnel implements OnInit {
 
   keyword = '';
   roleFilter = 'TOUS';
+  readonly page = signal(0);
+  readonly pageSize = 10;
+  readonly totalElements = signal(0);
+  readonly totalPages = signal(0);
 
   roles: PersonnelRole[] = ['GERANT', 'CUISINIER', 'SERVEUR', 'CAISSIER'];
 
@@ -52,36 +56,48 @@ export class Personnel implements OnInit {
     this.loading.set(true);
     this.errorMessage.set('');
 
-    this.service.getAllPersonnel().subscribe({
-      next: (data) => {
-        this.personnel.set(data);
-        this.loading.set(false);
-      },
-      error: (error) => {
-        console.error(error);
-        this.errorMessage.set('Impossible de charger le personnel.');
-        this.loading.set(false);
-      },
-    });
+    this.service
+      .getPersonnelPage(this.page(), this.pageSize, this.keyword, this.roleFilter)
+      .subscribe({
+        next: (response) => {
+          this.personnel.set(response.content);
+          this.totalElements.set(response.totalElements);
+          this.totalPages.set(response.totalPages);
+          this.loading.set(false);
+        },
+        error: (error) => {
+          console.error(error);
+          this.errorMessage.set('Impossible de charger le personnel.');
+          this.loading.set(false);
+        },
+      });
+  }
+
+  applyFilters(): void {
+    this.page.set(0);
+    this.loadPersonnel();
+  }
+
+  previousPage(): void {
+    if (this.page() > 0) {
+      this.page.update((p) => p - 1);
+      this.loadPersonnel();
+    }
+  }
+
+  nextPage(): void {
+    if (this.page() + 1 < this.totalPages()) {
+      this.page.update((p) => p + 1);
+      this.loadPersonnel();
+    }
   }
 
   get filteredPersonnel(): PersonnelResponse[] {
-    const search = this.keyword.trim().toLowerCase();
-
-    return this.personnel().filter((p) => {
-      const matchesSearch =
-        !search ||
-        `${p.nom} ${p.prenom}`.toLowerCase().includes(search) ||
-        p.email.toLowerCase().includes(search);
-
-      const matchesRole = this.roleFilter === 'TOUS' || p.role === this.roleFilter;
-
-      return matchesSearch && matchesRole;
-    });
+    return this.personnel();
   }
 
   get totalPersonnel(): number {
-    return this.personnel().length;
+    return this.totalElements() || this.personnel().length;
   }
 
   get activePersonnel(): number {
@@ -230,6 +246,7 @@ export class Personnel implements OnInit {
   refresh(): void {
     this.keyword = '';
     this.roleFilter = 'TOUS';
+    this.page.set(0);
     this.successMessage.set('');
     this.loadPersonnel();
   }

@@ -1,35 +1,35 @@
 <main class="profile-page">
   <section class="profile container">
     <header class="profile__header">
-      <p class="eyebrow">Espace client</p>
-      <h1>Mon <span>profil</span></h1>
-      <p>Consultez vos informations personnelles et mettez à jour votre nom ou prénom.</p>
+      <p class="eyebrow">{{ i18n.t('profile.eyebrow') }}</p>
+      <h1>{{ i18n.t('profile.title') }} <span>{{ i18n.t('profile.titleHighlight') }}</span></h1>
+      <p>{{ i18n.t('profile.subtitle') }}</p>
     </header>
 
     @if (loading()) {
-      <p class="profile__message" role="status">Chargement de votre profil…</p>
+      <p class="profile__message" role="status">{{ i18n.t('profile.loading') }}</p>
     } @else if (errorMessage() && !profil()) {
       <p class="profile__error" role="alert">{{ errorMessage() }}</p>
     } @else if (profil(); as client) {
       <form class="profile-card" [formGroup]="profilForm" (ngSubmit)="modifierProfil()">
-        <label for="prenom">Prénom</label>
+        <label for="prenom">{{ i18n.t('profile.firstName') }}</label>
         <input id="prenom" type="text" formControlName="prenom" maxlength="100" autocomplete="given-name" />
         @if (profilForm.controls.prenom.touched && profilForm.controls.prenom.hasError('required')) {
-          <p class="field-error">Le prénom est obligatoire.</p>
+          <p class="field-error">{{ i18n.t('profile.firstNameRequired') }}</p>
         }
 
-        <label for="nom">Nom</label>
+        <label for="nom">{{ i18n.t('profile.lastName') }}</label>
         <input id="nom" type="text" formControlName="nom" maxlength="100" autocomplete="family-name" />
         @if (profilForm.controls.nom.touched && profilForm.controls.nom.hasError('required')) {
-          <p class="field-error">Le nom est obligatoire.</p>
+          <p class="field-error">{{ i18n.t('profile.lastNameRequired') }}</p>
         }
 
-        <label for="email">Adresse e-mail</label>
+        <label for="email">{{ i18n.t('profile.email') }}</label>
         <input id="email" type="email" [value]="client.email" disabled />
-        <p class="field-hint">L’adresse e-mail n’est pas modifiable depuis cette page.</p>
+        <p class="field-hint">{{ i18n.t('profile.emailHint') }}</p>
 
         <button class="profile__submit" type="submit" [disabled]="saving()">
-          {{ saving() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
+          {{ saving() ? i18n.t('profile.saving') : i18n.t('profile.submit') }}
         </button>
         @if (successMessage()) {
           <p class="profile__success" role="status">{{ successMessage() }}</p>

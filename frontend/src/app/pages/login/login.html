@@ -6,10 +6,10 @@
 
   <section class="login__layout" aria-labelledby="login-title">
     <div class="login__intro">
-      <p class="eyebrow">Dar Dmana · Cuisine marocaine</p>
-      <h1>Les saveurs du Maroc, <span>à votre table.</span></h1>
+      <p class="eyebrow">{{ i18n.t('login.eyebrow') }}</p>
+      <h1>{{ i18n.t('login.heroTitle') }} <span>{{ i18n.t('login.heroHighlight') }}</span></h1>
       <p class="login__description">
-        Connectez-vous pour découvrir notre carte et retrouver vos plats préférés.
+        {{ i18n.t('login.heroDesc') }}
       </p>
       <div class="login__ornament" aria-hidden="true">
         <span></span><span></span><span></span>
@@ -18,26 +18,26 @@
 
     <div class="login__card">
       <header class="login__header">
-        <p class="eyebrow">Heureux de vous revoir</p>
-        <h2 id="login-title">Connexion</h2>
+        <p class="eyebrow">{{ i18n.t('login.welcomeBack') }}</p>
+        <h2 id="login-title">{{ i18n.t('login.title') }}</h2>
         @if (requiresLoginForCart) {
-          <p>Connectez-vous pour ajouter ce plat à votre panier.</p>
+          <p>{{ i18n.t('login.cartHint') }}</p>
         } @else {
-          <p>Entrez vos identifiants pour continuer.</p>
+          <p>{{ i18n.t('login.subtitle') }}</p>
         }
       </header>
 
       @if (googleLoginError) {
         <p class="login__error" role="alert">
-          La connexion Google a échoué. Vérifiez votre compte Google et réessayez.
+          {{ i18n.t('login.googleError') }}
         </p>
       }
       @if (compteCree) {
-        <p class="login__success" role="status">Votre compte est créé. Connectez-vous pour continuer.</p>
+        <p class="login__success" role="status">{{ i18n.t('login.accountCreated') }}</p>
       }
       @if (accessDenied) {
         <p class="login__error" role="alert">
-          Cette interface est réservée aux comptes gérant et administrateur.
+          {{ i18n.t('login.accessDenied') }}
         </p>
       }
 
@@ -48,13 +48,13 @@
           <path fill="#FBBC05" d="M10.4 28.7a14.6 14.6 0 0 1 0-9.4l-7.8-6.1a24 24 0 0 0 0 21.6l7.8-6.1Z"/>
           <path fill="#34A853" d="M24 48c6.5 0 12-2.1 16-6.4l-7.3-5.7c-2 1.4-4.7 2.3-8.7 2.3-6.4 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.5 42.6 14.6 48 24 48Z"/>
         </svg>
-        Continuer avec Google
+        {{ i18n.t('login.google') }}
       </button>
-      <div class="login__divider"><span>ou avec votre email</span></div>
+      <div class="login__divider"><span>{{ i18n.t('login.orEmail') }}</span></div>
 
       <form class="login__form" [formGroup]="form" (ngSubmit)="submit()">
         <div class="field">
-          <label class="field__label" for="email">Adresse email</label>
+          <label class="field__label" for="email">{{ i18n.t('login.emailLabel') }}</label>
           <input
             class="field__input"
             [class.field__input--invalid]="invalid('email')"
@@ -66,12 +66,12 @@
             required
           />
           @if (invalid('email')) {
-            <span class="field__error">Saisissez une adresse email valide.</span>
+            <span class="field__error">{{ i18n.t('login.emailError') }}</span>
           }
         </div>
 
         <div class="field">
-          <label class="field__label" for="password">Mot de passe</label>
+          <label class="field__label" for="password">{{ i18n.t('login.passwordLabel') }}</label>
           <div class="field__group">
             <input
               class="field__input"
@@ -80,26 +80,26 @@
               formControlName="password"
               [type]="showPassword() ? 'text' : 'password'"
               autocomplete="current-password"
-              placeholder="Votre mot de passe"
+              [placeholder]="i18n.t('login.passwordPlaceholder')"
               required
             />
             <button
               class="field__toggle"
               type="button"
               (click)="togglePassword()"
-              [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+              [attr.aria-label]="showPassword() ? i18n.t('login.hide') : i18n.t('login.show')"
             >
-              {{ showPassword() ? 'Masquer' : 'Afficher' }}
+              {{ showPassword() ? i18n.t('login.hide') : i18n.t('login.show') }}
             </button>
           </div>
           @if (invalid('password')) {
-            <span class="field__error">Le mot de passe doit contenir au moins 6 caractères.</span>
+            <span class="field__error">{{ i18n.t('login.passwordError') }}</span>
           }
         </div>
 
         <label class="login__remember">
           <input type="checkbox" formControlName="remember" />
-          <span>Rester connecté</span>
+          <span>{{ i18n.t('login.remember') }}</span>
         </label>
 
         @if (message(); as errorMessage) {
@@ -109,16 +109,16 @@
         <button class="login__submit" type="submit" [disabled]="form.invalid || loading()">
           @if (loading()) {
             <span class="login__spinner" aria-hidden="true"></span>
-            Connexion en cours…
+            {{ i18n.t('login.loading') }}
           } @else {
-            Se connecter <span aria-hidden="true">→</span>
+            {{ i18n.t('login.submit') }} <span aria-hidden="true">→</span>
           }
         </button>
       </form>
 
-      <p class="login__back">Pas encore de compte ? <a routerLink="/inscription">Créer un compte</a></p>
-      <p class="login__back"><a routerLink="/">← Retour à l’accueil</a></p>
-      <p class="login__footer">Un bon repas commence par un bonjour.</p>
+      <p class="login__back">{{ i18n.t('login.noAccount') }} <a routerLink="/inscription">{{ i18n.t('login.createAccount') }}</a></p>
+      <p class="login__back"><a routerLink="/">{{ i18n.t('login.backHome') }}</a></p>
+      <p class="login__footer">{{ i18n.t('login.footer') }}</p>
     </div>
   </section>
 </main>

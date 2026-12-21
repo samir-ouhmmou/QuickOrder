@@ -1,40 +1,47 @@
 <main class="payment-page">
   <section class="payment container">
-    <a class="payment__back" routerLink="/restaurant">← Retour à la commande</a>
+    <a class="payment__back" routerLink="/restaurant">{{ i18n.t('payment.back') }}</a>
 
     <header class="payment__header">
-      <p class="eyebrow">Dar Dmana · Paiement</p>
-      <h1>Finaliser le <span>paiement</span></h1>
-      <p>Choisissez le mode souhaité et vérifiez le statut de votre paiement.</p>
+      <p class="eyebrow">{{ i18n.t('payment.eyebrow') }}</p>
+      <h1>{{ i18n.t('payment.title') }} <span>{{ i18n.t('payment.titleHighlight') }}</span></h1>
+      <p>{{ i18n.t('payment.subtitle') }}</p>
     </header>
 
     @if (loading()) {
-      <p class="payment__message" role="status">Chargement de la commande…</p>
+      <p class="payment__message" role="status">{{ i18n.t('payment.loading') }}</p>
     } @else if (errorMessage() && !commande()) {
       <p class="payment__error" role="alert">{{ errorMessage() }}</p>
     } @else if (commande(); as order) {
       <section class="payment-card" aria-labelledby="order-title">
         <div class="order-info">
           <div>
-            <p class="eyebrow">Récapitulatif</p>
-            <h2 id="order-title">Commande n°{{ order.commandeId }}</h2>
+            <p class="eyebrow">{{ i18n.t('payment.summaryEyebrow') }}</p>
+            <h2 id="order-title">{{ i18n.t('payment.orderNumber') }}{{ order.commandeId }}</h2>
           </div>
           <strong class="order-total">{{ formatPrix(order.montantTotal) }}</strong>
         </div>
+        @if (order.modeCommande === 'A_DOMICILE') {
+          <p class="payment__status">
+            {{ i18n.modeLabel('A_DOMICILE') }} · {{ order.adresseLivraison }}
+          </p>
+        }
 
-        @if (order.paiement; as payment) {
+        @if (order.montantTotal === 0) {
+          <p class="payment__status" role="status">{{ i18n.t('payment.freeOrder') }}</p>
+        } @else if (order.paiement; as payment) {
           <p class="payment__status" role="status">
             {{ libelleStatut(payment.etat) }} · {{ libelleMode(payment.mode) }}
           </p>
         } @else {
           <p class="payment__status payment__status--pending" role="status">
-            Aucun paiement n’a encore été enregistré.
+            {{ i18n.t('payment.noPaymentYet') }}
           </p>
         }
 
-        @if (!paiementAccepte() && order.etatCommande !== 'ANNULEE' && order.etatCommande !== 'PAYEE') {
+        @if (order.montantTotal > 0 && !paiementAccepte() && order.etatCommande !== 'ANNULEE' && order.etatCommande !== 'PAYEE') {
           <fieldset class="payment-methods">
-            <legend>Mode de paiement</legend>
+            <legend>{{ i18n.t('payment.methodLegend') }}</legend>
             <label>
               <input
                 type="radio"
@@ -43,8 +50,8 @@
                 (change)="choisirMode('ESPECES')"
               />
               <span>
-                <strong>Espèces</strong>
-                <small>À régler auprès du restaurant.</small>
+                <strong>{{ i18n.t('payment.cash') }}</strong>
+                <small>{{ i18n.t('payment.cashDesc') }}</small>
               </span>
             </label>
             <label>
@@ -55,15 +62,14 @@
                 (change)="choisirMode('CARTE')"
               />
               <span>
-                <strong>Carte bancaire</strong>
-                <small>Mode enregistré uniquement, sans débit en ligne.</small>
+                <strong>{{ i18n.t('payment.card') }}</strong>
+                <small>{{ i18n.t('payment.cardDesc') }}</small>
               </span>
             </label>
           </fieldset>
 
           <p class="payment__notice" role="note">
-            Aucun paiement réel n’est effectué ici. Le paiement par carte nécessite l’intégration
-            d’un prestataire et reste en attente tant qu’il n’a pas été confirmé.
+            {{ i18n.t('payment.notice') }}
           </p>
 
           <button
@@ -72,12 +78,12 @@
             [disabled]="saving()"
             (click)="enregistrerPaiement()"
           >
-            {{ saving() ? 'Enregistrement…' : 'Enregistrer le mode de paiement' }}
+            {{ saving() ? i18n.t('payment.saving') : i18n.t('payment.submit') }}
           </button>
         } @else if (order.etatCommande === 'ANNULEE') {
-          <p class="payment__error" role="alert">Cette commande a été annulée.</p>
+          <p class="payment__error" role="alert">{{ i18n.t('payment.cancelled') }}</p>
         } @else if (order.etatCommande === 'PAYEE') {
-          <p class="payment__status" role="status">Cette commande est déjà marquée comme payée.</p>
+          <p class="payment__status" role="status">{{ i18n.t('payment.alreadyPaid') }}</p>
         }
 
         @if (errorMessage() && commande()) {

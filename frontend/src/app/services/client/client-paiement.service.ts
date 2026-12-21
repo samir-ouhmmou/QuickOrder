@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../core/api';
@@ -18,7 +18,8 @@ export interface PaiementDto {
 export interface PaiementContextDto {
   commandeId: number;
   montantTotal: number;
-  modeCommande: 'SUR_PLACE' | 'A_EMPORTER' | null;
+  modeCommande: 'SUR_PLACE' | 'A_EMPORTER' | 'A_DOMICILE' | null;
+  adresseLivraison: string | null;
   etatCommande: string;
   paiement: PaiementDto | null;
 }
@@ -37,7 +38,10 @@ export class ClientPaiementService {
     return this.http.get<PaiementContextDto>(`${this.apiUrl}/commande/${commandeId}`);
   }
 
-  enregistrerMode(request: PaiementRequest): Observable<PaiementDto> {
-    return this.http.post<PaiementDto>(this.apiUrl, request);
+  enregistrerMode(request: PaiementRequest, idempotencyKey?: string): Observable<PaiementDto> {
+    const headers = idempotencyKey
+      ? new HttpHeaders({ 'Idempotency-Key': idempotencyKey })
+      : undefined;
+    return this.http.post<PaiementDto>(this.apiUrl, request, { headers });
   }
 }

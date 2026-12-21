@@ -107,6 +107,30 @@ class PaiementServiceTest {
         verify(paiementRepo).findFirstByCommande_IdOrderByDatePaiementDesc(42L);
     }
 
+    @Test
+    void returnsExistingPaymentWhenIdempotencyKeyMatches() {
+        Commande commande = commande();
+        Paiement existing = new Paiement();
+        existing.setId(55L);
+        existing.setCommande(commande);
+        existing.setMontant(new BigDecimal("125.50"));
+        existing.setMode(ModePaiement.CARTE);
+        existing.setEtat(EtatPaiement.EN_ATTENTE);
+        existing.setIdempotencyKey("pay-xyz-999");
+
+        when(paiementRepo.findByIdempotencyKeyAndCommande_Client_Id("pay-xyz-999", 7L))
+                .thenReturn(Optional.of(existing));
+
+        PaiementResponseDto result = service.enregistrerModePaiement(
+                new PaiementRequestDto(42L, ModePaiement.CARTE),
+                7L,
+                "pay-xyz-999"
+        );
+
+        assertEquals(55L, result.id());
+        verify(paiementRepo, org.mockito.Mockito.never()).save(any());
+    }
+
     private Commande commande() {
         Client client = new Client();
         client.setId(7L);

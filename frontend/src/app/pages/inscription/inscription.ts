@@ -3,6 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth/auth';
+import { I18nService } from '../../services/i18n.service';
 
 const memesMotsDePasse = (group: AbstractControl): ValidationErrors | null =>
   group.get('motDePasse')?.value === group.get('confirmation')?.value ? null : { differents: true };
@@ -17,6 +18,7 @@ const memesMotsDePasse = (group: AbstractControl): ValidationErrors | null =>
 export class Inscription {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(Auth);
+  readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
 
   // Mêmes règles que le backend (InscriptionRequestDto).

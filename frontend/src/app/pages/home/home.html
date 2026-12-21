@@ -7,20 +7,14 @@
         <video autoplay muted loop playsinline preload="metadata" aria-hidden="true">
           <source src="/images/vedio.mp4" type="video/mp4" />
         </video>
-        <span class="about__image-caption">A taste of Morocco</span>
+        <span class="about__image-caption">{{ i18n.t('home.aboutCaption') }}</span>
       </div>
       <div class="about__content">
-        <p class="eyebrow">Our story</p>
-        <h2 class="section-title">A little taste of <span>Morocco</span></h2>
-        <p>
-          At Dar Dmana, food is how we bring people together. We celebrate the generous
-          flavours, colourful traditions and warm hospitality at the heart of Moroccan cooking.
-        </p>
-        <p>
-          From slow-cooked tajines to festive couscous, each menu is prepared with care for
-          your gathering and the people around your table.
-        </p>
-        <a class="text-link" routerLink="/carte">Discover our menus <span aria-hidden="true">→</span></a>
+        <p class="eyebrow">{{ i18n.t('home.aboutEyebrow') }}</p>
+        <h2 class="section-title">{{ i18n.t('home.aboutTitle') }} <span>{{ i18n.t('home.aboutHighlight') }}</span></h2>
+        <p>{{ i18n.t('home.aboutP1') }}</p>
+        <p>{{ i18n.t('home.aboutP2') }}</p>
+        <a class="text-link" routerLink="/carte">{{ i18n.t('home.aboutCta') }} <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -28,17 +22,17 @@
   <section id="services" class="services section-space">
     <div class="container">
       <header class="section-heading">
-        <p class="eyebrow">Made for sharing</p>
-        <h2 class="section-title">A table for <span>every occasion</span></h2>
-        <p>Thoughtful catering inspired by the richness of Moroccan hospitality.</p>
+        <p class="eyebrow">{{ i18n.t('home.servicesEyebrow') }}</p>
+        <h2 class="section-title">{{ i18n.t('home.servicesTitle') }} <span>{{ i18n.t('home.servicesHighlight') }}</span></h2>
+        <p>{{ i18n.t('home.servicesSubtitle') }}</p>
       </header>
       <div class="services__grid">
-        @for (service of services; track service.number) {
+        @for (service of services(); track service.number) {
           <article class="service-card">
             <span class="service-card__number">{{ service.number }}</span>
             <h3>{{ service.title }}</h3>
             <p>{{ service.description }}</p>
-            <a routerLink="/restaurant" class="text-link">Reserve a table <span aria-hidden="true">→</span></a>
+            <a routerLink="/restaurant" class="text-link">{{ i18n.t('home.servicesCta') }} <span aria-hidden="true">→</span></a>
           </article>
         }
       </div>
@@ -50,12 +44,12 @@
   <section id="gallery" class="gallery section-space">
     <div class="container">
       <header class="section-heading">
-        <p class="eyebrow">From our kitchen</p>
-        <h2 class="section-title">A feast for <span>the senses</span></h2>
-        <p>A glimpse of the colours and flavours waiting at your table.</p>
+        <p class="eyebrow">{{ i18n.t('home.galleryEyebrow') }}</p>
+        <h2 class="section-title">{{ i18n.t('home.galleryTitle') }} <span>{{ i18n.t('home.galleryHighlight') }}</span></h2>
+        <p>{{ i18n.t('home.gallerySubtitle') }}</p>
       </header>
       <div class="gallery__grid">
-        @for (image of gallery; track image.src) {
+        @for (image of gallery(); track image.src) {
           <figure class="gallery-card">
             <img [src]="image.src" [alt]="image.alt" loading="lazy" />
             <figcaption>{{ image.title }}</figcaption>
@@ -68,12 +62,12 @@
   <section id="testimonials" class="testimonials section-space">
     <div class="container">
       <header class="section-heading">
-        <p class="eyebrow">Gather around</p>
-        <h2 class="section-title">Made to be <span>remembered</span></h2>
-        <p>Good food turns a gathering into a moment worth sharing.</p>
+        <p class="eyebrow">{{ i18n.t('home.testiEyebrow') }}</p>
+        <h2 class="section-title">{{ i18n.t('home.testiTitle') }} <span>{{ i18n.t('home.testiHighlight') }}</span></h2>
+        <p>{{ i18n.t('home.testiSubtitle') }}</p>
       </header>
       <div class="testimonials__grid">
-        @for (testimonial of testimonials; track testimonial.occasion) {
+        @for (testimonial of testimonials(); track testimonial.occasion) {
           <article class="quote-card">
             <span class="quote-card__mark" aria-hidden="true">“</span>
             <blockquote>{{ testimonial.quote }}</blockquote>
@@ -89,21 +83,21 @@
   <div class="container site-footer__grid">
     <div class="site-footer__brand">
       <a class="site-footer__logo" routerLink="/">Dar Dmana</a>
-      <p>Authentic Moroccan cuisine and warm hospitality for every occasion.</p>
+      <p>{{ i18n.t('footer.brandDesc') }}</p>
     </div>
 
     <nav class="site-footer__links" aria-label="Footer navigation">
-      <h2>Explore</h2>
-      <a routerLink="/" fragment="about">About us</a>
-      <a routerLink="/carte">Our menus</a>
-      <a routerLink="/" fragment="services">Services</a>
-      <a routerLink="/restaurant">Reserve a table</a>
-      <a routerLink="/" fragment="gallery">Gallery</a>
-      <a routerLink="/" fragment="testimonials">Testimonials</a>
+      <h2>{{ i18n.t('footer.explore') }}</h2>
+      <a routerLink="/" fragment="about">{{ i18n.t('nav.about') }}</a>
+      <a routerLink="/carte">{{ i18n.t('nav.menus') }}</a>
+      <a routerLink="/" fragment="services">{{ i18n.t('nav.services') }}</a>
+      <a routerLink="/restaurant">{{ i18n.t('nav.reserve') }}</a>
+      <a routerLink="/" fragment="gallery">{{ i18n.t('nav.gallery') }}</a>
+      <a routerLink="/" fragment="testimonials">{{ i18n.t('nav.testimonials') }}</a>
     </nav>
 
     <div class="site-footer__links">
-      <h2>Contact us</h2>
+      <h2>{{ i18n.t('footer.contact') }}</h2>
       <a href="tel:+212657812858">+212 657 812 858</a>
       <a href="mailto:contact@quickorder.ma">contact@quickorder.ma</a>
       <a
@@ -111,13 +105,13 @@
         target="_blank"
         rel="noopener noreferrer"
       >
-        Faculté des sciences, Oujda
-        <span class="site-footer__map-link">Open in Google Maps ↗</span>
+        {{ i18n.t('footer.address') }}
+        <span class="site-footer__map-link">{{ i18n.t('footer.openMaps') }}</span>
       </a>
     </div>
 
     <div class="site-footer__links">
-      <h2>Follow us</h2>
+      <h2>{{ i18n.t('footer.follow') }}</h2>
       <a href="https://www.instagram.com/quickorder/" target="_blank" rel="noopener noreferrer">
         Instagram · @quickorder
       </a>
@@ -132,6 +126,6 @@
 
   <div class="container site-footer__bottom">
     <p>© Dar Dmana</p>
-    <a routerLink="/">Back to top ↑</a>
+    <a routerLink="/">{{ i18n.t('footer.backToTop') }}</a>
   </div>
 </footer>

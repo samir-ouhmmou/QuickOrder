@@ -19,6 +19,11 @@ export class AdminClients implements OnInit {
   selectedClient = signal<ClientDetail | null>(null);
 
   keyword = '';
+  actifFilter: 'TOUS' | 'ACTIFS' | 'INACTIFS' = 'TOUS';
+  readonly page = signal(0);
+  readonly pageSize = 10;
+  readonly totalElements = signal(0);
+  readonly totalPages = signal(0);
   loading = signal(false);
   loadingDetails = signal(false);
   errorMessage = signal('');
@@ -27,47 +32,53 @@ export class AdminClients implements OnInit {
     this.loadClients();
   }
 
-  // Charger tous les clients
+  // Charger une page de clients
   loadClients(): void {
     this.loading.set(true);
     this.errorMessage.set('');
+    const actif =
+      this.actifFilter === 'TOUS' ? null : this.actifFilter === 'ACTIFS';
 
-    this.clientService.getAllClients().subscribe({
-      next: (data) => {
-        this.clients.set(data);
-        this.loading.set(false);
-      },
-      error: (error) => {
-        console.error('Erreur chargement clients:', error);
-        this.errorMessage.set('Impossible de charger les clients.');
-        this.loading.set(false);
-      },
-    });
+    this.clientService
+      .getClientsPage(this.page(), this.pageSize, this.keyword, actif)
+      .subscribe({
+        next: (response) => {
+          this.clients.set(response.content);
+          this.totalElements.set(response.totalElements);
+          this.totalPages.set(response.totalPages);
+          this.loading.set(false);
+        },
+        error: (error) => {
+          console.error('Erreur chargement clients:', error);
+          this.errorMessage.set('Impossible de charger les clients.');
+          this.loading.set(false);
+        },
+      });
   }
 
   // Rechercher un client
   search(): void {
-    const value = this.keyword.trim();
+    this.page.set(0);
+    this.loadClients();
+  }
 
-    if (!value) {
+  changeFilter(): void {
+    this.page.set(0);
+    this.loadClients();
+  }
+
+  previousPage(): void {
+    if (this.page() > 0) {
+      this.page.update((p) => p - 1);
       this.loadClients();
-      return;
     }
+  }
 
-    this.loading.set(true);
-    this.errorMessage.set('');
-
-    this.clientService.searchClients(value).subscribe({
-      next: (data) => {
-        this.clients.set(data);
-        this.loading.set(false);
-      },
-      error: (error) => {
-        console.error('Erreur recherche:', error);
-        this.errorMessage.set('Erreur lors de la recherche.');
-        this.loading.set(false);
-      },
-    });
+  nextPage(): void {
+    if (this.page() + 1 < this.totalPages()) {
+      this.page.update((p) => p + 1);
+      this.loadClients();
+    }
   }
 
   // Afficher les détails
@@ -95,12 +106,14 @@ export class AdminClients implements OnInit {
   // Réinitialiser la recherche
   resetSearch(): void {
     this.keyword = '';
+    this.actifFilter = 'TOUS';
+    this.page.set(0);
     this.loadClients();
   }
 
   // Nombre total de clients
   get totalClients(): number {
-    return this.clients().length;
+    return this.totalElements() || this.clients().length;
   }
 
   // Nombre de clients actifs

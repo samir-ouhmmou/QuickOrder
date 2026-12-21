@@ -1,21 +1,55 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Client } from './client';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { AdminClients } from './client';
 
-describe('Client', () => {
-  let component: Client;
-  let fixture: ComponentFixture<Client>;
+describe('AdminClients', () => {
+  let component: AdminClients;
+  let fixture: ComponentFixture<AdminClients>;
+  let httpMock: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Client],
+      imports: [AdminClients],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(Client);
+    httpMock = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(AdminClients);
     component = fixture.componentInstance;
-    await fixture.whenStable();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  afterEach(() => {
+    httpMock.verify();
+  });
+
+  it('should load paginated clients and support filtering', () => {
+    fixture.detectChanges();
+
+    const req = httpMock.expectOne((r) => r.url.endsWith('/admin/clients/page'));
+    expect(req.request.params.get('page')).toBe('0');
+    expect(req.request.params.get('size')).toBe('10');
+    req.flush({
+      content: [
+        {
+          id: 1,
+          nom: 'El Amrani',
+          prenom: 'Amine',
+          email: 'amine@quickorder.test',
+          actif: true,
+          pointAchat: 5,
+        },
+      ],
+      page: 0,
+      size: 10,
+      totalElements: 1,
+      totalPages: 1,
+      first: true,
+      last: true,
+    });
+
+    expect(component.clients().length).toBe(1);
+    expect(component.totalClients).toBe(1);
+    expect(component.activeClients).toBe(1);
   });
 });

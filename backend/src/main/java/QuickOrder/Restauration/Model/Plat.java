@@ -25,6 +25,15 @@ public class Plat {
     @Column(columnDefinition = "TEXT")
     private String imageUrl;
 
+    @Column(name = "allergenes", columnDefinition = "TEXT")
+    private String allergenes;
+
+    @Column(name = "infos_importantes", length = 500)
+    private String infosImportantes;
+
+    @Column(name = "temps_preparation_minutes")
+    private Integer tempsPreparationMinutes;
+
     private Boolean disponible = true;
 
     @ManyToOne

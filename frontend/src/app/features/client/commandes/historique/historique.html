@@ -1,22 +1,22 @@
 <main class="history-page">
   <section class="history container">
-    <a class="history__back" routerLink="/carte">← Retour à la carte</a>
+    <a class="history__back" routerLink="/carte">{{ i18n.t('history.back') }}</a>
 
     <header class="history__header">
-      <p class="eyebrow">Espace client</p>
-      <h1>Historique des <span>commandes</span></h1>
-      <p>Retrouvez vos commandes précédentes et consultez leur statut.</p>
+      <p class="eyebrow">{{ i18n.t('history.eyebrow') }}</p>
+      <h1>{{ i18n.t('history.title') }} <span>{{ i18n.t('history.titleHighlight') }}</span></h1>
+      <p>{{ i18n.t('history.subtitle') }}</p>
     </header>
 
     @if (loading()) {
-      <p class="history__message" role="status">Chargement de vos commandes…</p>
+      <p class="history__message" role="status">{{ i18n.t('history.loading') }}</p>
     } @else if (errorMessage()) {
       <p class="history__error" role="alert">{{ errorMessage() }}</p>
     } @else if (commandes().length === 0) {
       <section class="history__empty">
-        <h2>Aucune commande pour le moment</h2>
-        <p>Vos prochaines commandes apparaîtront ici.</p>
-        <a class="history__action" routerLink="/restaurant">Passer une commande</a>
+        <h2>{{ i18n.t('history.emptyTitle') }}</h2>
+        <p>{{ i18n.t('history.emptyText') }}</p>
+        <a class="history__action" routerLink="/restaurant">{{ i18n.t('history.emptyAction') }}</a>
       </section>
     } @else {
       <section class="history__list" aria-label="Vos commandes">
@@ -24,7 +24,7 @@
           <article class="order-card">
             <header class="order-card__header">
               <div>
-                <p class="order-card__label">Commande n°{{ commande.id }}</p>
+                <p class="order-card__label">{{ i18n.t('history.orderNumber') }}{{ commande.id }}</p>
                 <time>{{ formatDate(commande.dateCreation) }}</time>
               </div>
               <span class="order-status" [attr.data-status]="commande.etat">
@@ -35,11 +35,22 @@
               <span>{{ libelleMode(commande.modeCommande) }}</span>
               <strong>{{ formatPrix(commande.montantTotal) }}</strong>
             </div>
-            @if (commande.etat !== 'PAYEE' && commande.etat !== 'ANNULEE') {
-              <a class="order-card__payment" [routerLink]="['/paiement', commande.id]">
-                Consulter le paiement <span aria-hidden="true">→</span>
-              </a>
+            @if (commande.modeCommande === 'A_DOMICILE' && commande.adresseLivraison) {
+              <p class="order-card__address">{{ i18n.t('history.deliveryTo') }} {{ commande.adresseLivraison }}</p>
             }
+            @if (commande.repasOffert) {
+              <p class="order-card__address">{{ i18n.t('history.rewardUsed') }}</p>
+            }
+            <div class="order-card__actions">
+              <a class="order-card__payment" [routerLink]="['/commande', commande.id, 'suivi']">
+                {{ i18n.t('history.trackLive') }} <span aria-hidden="true">→</span>
+              </a>
+              @if (commande.montantTotal > 0 && commande.etat !== 'PAYEE' && commande.etat !== 'ANNULEE') {
+                <a class="order-card__payment" [routerLink]="['/paiement', commande.id]">
+                  {{ i18n.t('history.viewPayment') }} <span aria-hidden="true">→</span>
+                </a>
+              }
+            </div>
           </article>
         }
       </section>

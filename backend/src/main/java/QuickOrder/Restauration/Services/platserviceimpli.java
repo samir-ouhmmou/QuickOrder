@@ -92,6 +92,9 @@ public class platserviceimpli implements platserviceinterface {
         platExistant.setDisponible(platDto.disponible());
         platExistant.setCategorie(categorie);
         platExistant.setImageUrl(platDto.imageUrl());
+        platExistant.setAllergenes(platDto.allergenes());
+        platExistant.setInfosImportantes(platDto.infosImportantes());
+        platExistant.setTempsPreparationMinutes(platDto.tempsPreparationMinutes());
 
         Plat platMisAJour = platRepo.save(platExistant);
         return mappers.fromPlat(platMisAJour);

@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
+import { I18nService } from '../../../../services/i18n.service';
 
 interface Chef {
   name: string;
@@ -13,18 +14,20 @@ interface Chef {
   styleUrl: './chefs.css',
 })
 export class Chefs {
-  chefs: Chef[] = [
+  readonly i18n = inject(I18nService);
+
+  readonly chefs = computed<Chef[]>(() => [
     {
-      name: 'Chef Taoufik El mansouri',
-      role: 'Executive Chef',
-      bio: 'With over fifteen years of experience in traditional Moroccan kitchens, Youssef masters slow-cooked tajines and festive banquets. Every dish he creates carries the flavors of the recipes passed down through his family.',
+      name: this.i18n.t('home.chef1Name'),
+      role: this.i18n.t('home.chef1Role'),
+      bio: this.i18n.t('home.chef1Bio'),
       photo: '/images/samirxtaoufik.jpg',
     },
     {
-      name: 'Chef Athmane Mezine',
-      role: 'Pizzas Chef',
-      bio: 'Athman brings elegance to every event, from refined pastillas to delicate Moroccan pastries. Her passion is to blend authentic ingredients with a modern presentation for unforgettable celebrations.',
+      name: this.i18n.t('home.chef2Name'),
+      role: this.i18n.t('home.chef2Role'),
+      bio: this.i18n.t('home.chef2Bio'),
       photo: '/images/athman.jpg',
     },
-  ];
+  ]);
 }

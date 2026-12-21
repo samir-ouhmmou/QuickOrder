@@ -1,7 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../core/api';
+import { PageResponse } from '../../core/Model/page.model';
 
 export type EtatCommande =
   | 'EN_ATTENTE'
@@ -17,6 +18,7 @@ export interface LigneCommandeDTO {
   quantite: number;
   prixUnitaire: number;
   sousTotal: number;
+  gratuite: boolean;
 }
 
 export interface GerantCommandeDTO {
@@ -25,6 +27,8 @@ export interface GerantCommandeDTO {
   etat: EtatCommande;
   montantTotal: number;
   commentaire: string | null;
+  modeCommande: 'SUR_PLACE' | 'A_EMPORTER' | 'A_DOMICILE' | null;
+  adresseLivraison: string | null;
   nomClient: string | null;
   numeroTable: number | null;
   lignes: LigneCommandeDTO[];
@@ -37,6 +41,22 @@ export class GerantCommandeService {
 
   getCommandes(): Observable<GerantCommandeDTO[]> {
     return this.http.get<GerantCommandeDTO[]>(this.url);
+  }
+
+  getCommandesPage(
+    page = 0,
+    size = 10,
+    etat: EtatCommande | 'TOUTES' = 'TOUTES',
+    keyword = '',
+  ): Observable<PageResponse<GerantCommandeDTO>> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    if (etat && etat !== 'TOUTES') {
+      params = params.set('etat', etat);
+    }
+    if (keyword.trim()) {
+      params = params.set('keyword', keyword.trim());
+    }
+    return this.http.get<PageResponse<GerantCommandeDTO>>(`${this.url}/page`, { params });
   }
 
   getCommandeById(id: number): Observable<GerantCommandeDTO> {

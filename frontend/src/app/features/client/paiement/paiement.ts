@@ -1,7 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { generateIdempotencyKey } from '../../../core/idempotency';
 import { Auth } from '../../../services/auth/auth';
+import { I18nService } from '../../../services/i18n.service';
 import {
   ClientPaiementService,
   EtatPaiement,
@@ -20,7 +22,10 @@ export class Paiement implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly auth = inject(Auth);
+  readonly i18n = inject(I18nService);
   private readonly paiementService = inject(ClientPaiementService);
+
+  private paiementIdempotencyKey: string | null = null;
 
   readonly commande = signal<PaiementContextDto | null>(null);
   readonly mode = signal<ModePaiement | null>(null);
@@ -65,6 +70,7 @@ export class Paiement implements OnInit {
   choisirMode(mode: ModePaiement): void {
     this.mode.set(mode);
     this.errorMessage.set('');
+    this.paiementIdempotencyKey = null;
   }
 
   enregistrerPaiement(): void {
@@ -77,11 +83,13 @@ export class Paiement implements OnInit {
 
     this.saving.set(true);
     this.errorMessage.set('');
+    this.paiementIdempotencyKey ??= generateIdempotencyKey('pay');
     this.paiementService
-      .enregistrerMode({ commandeId: commande.commandeId, mode })
+      .enregistrerMode({ commandeId: commande.commandeId, mode }, this.paiementIdempotencyKey)
       .subscribe({
         next: (paiement) => {
           this.commande.update((current) => (current ? { ...current, paiement } : current));
+          this.paiementIdempotencyKey = null;
           this.saving.set(false);
         },
         error: (error: HttpErrorResponse) => {
@@ -104,20 +112,11 @@ export class Paiement implements OnInit {
   }
 
   libelleMode(mode: ModePaiement): string {
-    return mode === 'ESPECES' ? 'Espèces' : 'Carte bancaire';
+    return this.i18n.paymentModeLabel(mode);
   }
 
   libelleStatut(etat: EtatPaiement): string {
-    switch (etat) {
-      case 'EN_ATTENTE':
-        return 'En attente — aucun paiement confirmé';
-      case 'ACCEPTE':
-        return 'Paiement accepté';
-      case 'REFUSE':
-        return 'Paiement refusé';
-      case 'REMBOURSE':
-        return 'Paiement remboursé';
-    }
+    return this.i18n.paymentStatusLabel(etat);
   }
 
   paiementAccepte(): boolean {

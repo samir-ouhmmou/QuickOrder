@@ -46,6 +46,37 @@
 
 .navbar .btn { padding: 0.6rem 1.2rem; font-size: 0.85rem; }
 
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid rgba(217, 130, 75, 0.45);
+  border-radius: 999px;
+  background: rgba(26, 20, 16, 0.72);
+}
+
+.lang-switch__btn {
+  padding: 0.28rem 0.62rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-family: var(--font-body);
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.lang-switch__btn.active {
+  background: var(--color-primary);
+  color: var(--color-light);
+}
+
+.lang-switch__btn:hover:not(.active) {
+  color: var(--color-light);
+}
+
 /* Burger (mobile) */
 .navbar__burger {
   display: none;

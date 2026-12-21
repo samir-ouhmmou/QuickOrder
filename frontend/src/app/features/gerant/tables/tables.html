@@ -59,8 +59,32 @@
               <option value="RESERVEE">Réservée</option>
             </select>
           </label>
+          <button type="button" class="table-cancel-button" (click)="openQrModal(table)">
+            QR Code table
+          </button>
         </article>
       }
+    </div>
+  }
+
+  @if (qrTable(); as table) {
+    <div class="table-dialog-backdrop" (click)="closeQrModal()">
+      <section class="table-dialog" role="dialog" aria-modal="true" aria-labelledby="qr-table-title" (click)="$event.stopPropagation()">
+        <header>
+          <div><p>Commande à table</p><h2 id="qr-table-title">QR Code · Table {{ table.numero }}</h2></div>
+          <button type="button" aria-label="Fermer" (click)="closeQrModal()">×</button>
+        </header>
+        <p>Lien direct à encoder dans le QR code imprimé sur la table :</p>
+        <input type="text" readonly [value]="qrUrlFor(table)" aria-label="URL de commande pour la table" />
+        <small>Scannez ou ouvrez ce lien pour présélectionner automatiquement la Table {{ table.numero }} (« Sur place »).</small>
+        @if (qrCopied()) {
+          <p role="status">Lien copié dans le presse-papiers.</p>
+        }
+        <footer>
+          <button type="button" class="table-cancel-button" (click)="copyQrUrl(table)">Copier le lien</button>
+          <button type="button" class="table-add-button" (click)="printQrCard()">Imprimer la fiche</button>
+        </footer>
+      </section>
     </div>
   }
 

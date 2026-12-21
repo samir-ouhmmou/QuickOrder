@@ -23,7 +23,7 @@ describe('App', () => {
     const fixture = TestBed.createComponent(Home);
     fixture.detectChanges();
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Experience Authentic');
+    expect(compiled.querySelector('h1')?.textContent).toContain('Découvrez la cuisine');
     expect(compiled.querySelector('#about')).toBeTruthy();
     expect(compiled.querySelector('#services')).toBeTruthy();
     expect(compiled.querySelector('#gallery')).toBeTruthy();

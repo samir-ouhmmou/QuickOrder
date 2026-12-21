@@ -3,32 +3,32 @@
     <header class="hero">
       <a routerLink="/carte" class="back-link">
         <span aria-hidden="true">←</span>
-        Toutes les catégories
+        {{ i18n.t('plat.back') }}
       </a>
-      <p class="eyebrow">Les saveurs du Maroc</p>
-      <h1>Nos <span>{{ categoryName() }}</span></h1>
+      <p class="eyebrow">{{ i18n.t('plat.eyebrow') }}</p>
+      <h1>{{ i18n.t('plat.titlePrefix') }} <span>{{ categoryName() }}</span></h1>
       <p class="subtitle">
-        Des recettes généreuses, préparées avec soin et pensées pour être partagées.
+        {{ i18n.t('plat.subtitle') }}
       </p>
       <a class="menu-cta" routerLink="/restaurant">
-        Voir mon panier
+        {{ i18n.t('plat.myCart') }}
         <span class="cart-count badge">{{ nombreArticles() }}</span>
       </a>
     </header>
 
     <section class="grid" aria-label="Plats de la catégorie" aria-live="polite">
       @if (loading()) {
-        <p class="status">Chargement des plats...</p>
+        <p class="status">{{ i18n.t('plat.loading') }}</p>
       } @else if (errorMessage()) {
         <p class="status error" role="alert">{{ errorMessage() }}</p>
       } @else if (plats().length === 0) {
-        <p class="status">Aucun plat n'est disponible dans cette catégorie.</p>
+        <p class="status">{{ i18n.t('plat.empty') }}</p>
       } @else {
         @for (plat of plats(); track plat.id) {
           <article class="dish-card">
             <div class="dish-card__image">
-              <img [src]="imageFor(plat.nom, plat.imageUrl)" [alt]="plat.nom" loading="lazy" />
-              <span class="dish-card__label">Fait maison</span>
+              <img [src]="imageFor(plat.nom, plat.imageUrl)" [alt]="plat.nom" loading="lazy" decoding="async" />
+              <span class="dish-card__label">{{ i18n.t('plat.homemade') }}</span>
               @if (plat.prix !== null) {
                 <span class="prix">{{ plat.prix }} MAD</span>
               }
@@ -38,10 +38,16 @@
               @if (plat.description) {
                 <p class="description">{{ plat.description }}</p>
               }
+              @if (plat.allergenes) {
+                <p class="description"><strong>{{ i18n.t('plat.allergens') }}</strong> {{ plat.allergenes }}</p>
+              }
+              @if (plat.tempsPreparationMinutes) {
+                <p class="description">{{ i18n.t('plat.prepPrefix') }}{{ plat.tempsPreparationMinutes }} min</p>
+              }
               @if (plat.disponible === false) {
-                <p class="availability unavailable">Indisponible</p>
+                <p class="availability unavailable">{{ i18n.t('plat.unavailable') }}</p>
               } @else {
-                <button class="btn-ajout" (click)="ajouter(plat)">+ Ajouter au panier</button>
+                <button class="btn-ajout" (click)="ajouter(plat)">{{ i18n.t('plat.addToCart') }}</button>
               }
             </div>
           </article>
@@ -50,8 +56,8 @@
     </section>
 
     <div class="actions">
-      <a routerLink="/carte" class="btn-outline">Autres catégories</a>
-      <a routerLink="/restaurant" class="btn-plein">Aller au panier</a>
+      <a routerLink="/carte" class="btn-outline">{{ i18n.t('plat.otherCategories') }}</a>
+      <a routerLink="/restaurant" class="btn-plein">{{ i18n.t('plat.goToCart') }}</a>
     </div>
   </section>
 </main>

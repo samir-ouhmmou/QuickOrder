@@ -59,6 +59,12 @@
           (keyup.enter)="search()"
         />
 
+        <select [(ngModel)]="actifFilter" (change)="changeFilter()" aria-label="Filtrer par statut">
+          <option value="TOUS">Tous les statuts</option>
+          <option value="ACTIFS">Actifs</option>
+          <option value="INACTIFS">Inactifs</option>
+        </select>
+
         <button (click)="search()">⌕</button>
       </div>
     </div>
@@ -139,6 +145,14 @@
         }
         </tbody>
       </table>
+    </div>
+
+    <div class="table-footer">
+      <span>{{ totalElements() }} client(s) · Page {{ page() + 1 }} / {{ totalPages() || 1 }}</span>
+      <div class="pagination-controls">
+        <button type="button" (click)="previousPage()" [disabled]="page() === 0">← Précédent</button>
+        <button type="button" (click)="nextPage()" [disabled]="page() + 1 >= totalPages()">Suivant →</button>
+      </div>
     </div>
 
     } @else {

@@ -27,6 +27,8 @@ export class GerantTables implements OnInit {
   readonly creating = signal(false);
   readonly newNumero = signal<number | null>(null);
   readonly newCapacite = signal<number | null>(4);
+  readonly qrTable = signal<TableRestaurantDto | null>(null);
+  readonly qrCopied = signal(false);
 
   readonly filteredTables = computed(() => {
     const term = this.search().trim().toLocaleLowerCase('fr');
@@ -130,6 +132,34 @@ export class GerantTables implements OnInit {
       OCCUPEE: 'Occupée',
       RESERVEE: 'Réservée',
     }[etat];
+  }
+
+  qrUrlFor(table: TableRestaurantDto): string {
+    const origin = typeof window !== 'undefined' ? window.location.origin : '';
+    return `${origin}/restaurant?table=${table.numero}`;
+  }
+
+  openQrModal(table: TableRestaurantDto): void {
+    this.qrTable.set(table);
+    this.qrCopied.set(false);
+  }
+
+  closeQrModal(): void {
+    this.qrTable.set(null);
+    this.qrCopied.set(false);
+  }
+
+  async copyQrUrl(table: TableRestaurantDto): Promise<void> {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      await navigator.clipboard.writeText(this.qrUrlFor(table));
+      this.qrCopied.set(true);
+    }
+  }
+
+  printQrCard(): void {
+    if (typeof window !== 'undefined') {
+      window.print();
+    }
   }
 
   private errorText(error: HttpErrorResponse, fallback: string): string {

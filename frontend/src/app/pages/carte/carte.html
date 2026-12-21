@@ -1,43 +1,43 @@
 <main class="menu-page">
   <section class="page container">
     <header class="hero">
-      <p class="eyebrow">Les saveurs du Maroc</p>
-      <h1>Notre <span>carte</span></h1>
+      <p class="eyebrow">{{ i18n.t('carte.eyebrow') }}</p>
+      <h1>{{ i18n.t('carte.title') }} <span>{{ i18n.t('carte.titleHighlight') }}</span></h1>
       <p class="subtitle">
-        Choisissez une catégorie pour découvrir ses plats, ou recherchez directement vos envies.
+        {{ i18n.t('carte.subtitle') }}
       </p>
       <a class="menu-cta" routerLink="/restaurant">
-        Composer une commande <span aria-hidden="true">→</span>
+        {{ i18n.t('carte.cta') }} <span aria-hidden="true">→</span>
       </a>
     </header>
 
     <section class="catalogue" aria-label="Catalogue">
       <label class="search">
-        <span class="search__label">Rechercher un plat</span>
+        <span class="search__label">{{ i18n.t('carte.searchLabel') }}</span>
         <input
           type="search"
           [value]="searchTerm()"
           (input)="updateSearch($event)"
-          placeholder="Ex. tajine, couscous..."
+          [placeholder]="i18n.t('carte.searchPlaceholder')"
           autocomplete="off"
         />
       </label>
 
       @if (loading()) {
-        <p class="status" role="status">Chargement du catalogue...</p>
+        <p class="status" role="status">{{ i18n.t('carte.loading') }}</p>
       } @else if (errorMessage()) {
         <p class="status error" role="alert">{{ errorMessage() }}</p>
       } @else if (searchTerm().trim() === '') {
         @if (categoryCards().length === 0) {
-          <p class="status">Aucune catégorie n'est disponible pour le moment.</p>
+          <p class="status">{{ i18n.t('carte.emptyCategories') }}</p>
         } @else {
           <section class="grid" aria-label="Catégories">
             @for (category of categoryCards(); track category.id) {
               <article class="dish-card category-card">
                 <div class="dish-card__image">
-                  <img [src]="categoryImage(category)" [alt]="category.title" loading="lazy" />
+                  <img [src]="categoryImage(category)" [alt]="category.title" loading="lazy" decoding="async" />
                   <span class="dish-card__category">
-                    {{ category.plats.length }} plat{{ category.plats.length === 1 ? '' : 's' }}
+                    {{ category.plats.length }} {{ category.plats.length === 1 ? i18n.t('carte.dishSingular') : i18n.t('carte.dishPlural') }}
                   </span>
                 </div>
                 <div class="dish-card__body">
@@ -51,7 +51,7 @@
                     [queryParams]="{ category: category.title }"
                     [attr.aria-label]="'Voir les plats de la catégorie ' + category.title"
                   >
-                    Voir les plats <span aria-hidden="true">→</span>
+                    {{ i18n.t('carte.viewDishes') }} <span aria-hidden="true">→</span>
                   </a>
                 </div>
               </article>
@@ -61,16 +61,15 @@
       } @else {
         <p class="results-count" aria-live="polite">
           {{ filteredPlats().length }}
-          plat{{ filteredPlats().length === 1 ? '' : 's' }} disponible{{
-            filteredPlats().length === 1 ? '' : 's'
-          }}
+          {{ filteredPlats().length === 1 ? i18n.t('carte.dishSingular') : i18n.t('carte.dishPlural') }}
+          {{ filteredPlats().length === 1 ? i18n.t('carte.availableSingular') : i18n.t('carte.availablePlural') }}
         </p>
 
         @if (filteredPlats().length === 0) {
           <div class="status empty-state">
-            <p>Aucun plat ne correspond à votre recherche.</p>
+            <p>{{ i18n.t('carte.noResults') }}</p>
             <button type="button" class="reset-button" (click)="clearFilters()">
-              Voir les catégories
+              {{ i18n.t('carte.showCategories') }}
             </button>
           </div>
         } @else {
@@ -78,7 +77,7 @@
             @for (plat of filteredPlats(); track plat.id) {
               <article class="dish-card">
                 <div class="dish-card__image">
-                  <img [src]="imageFor(plat)" [alt]="plat.nom" loading="lazy" />
+                  <img [src]="imageFor(plat)" [alt]="plat.nom" loading="lazy" decoding="async" />
                   <span class="dish-card__category">{{ categoryName(plat.categorieId) }}</span>
                   <span class="price">{{ formatPrice(plat.prix) }}</span>
                 </div>
@@ -92,7 +91,7 @@
                     [routerLink]="['/plat', plat.id]"
                     [attr.aria-label]="'Voir les détails de ' + plat.nom"
                   >
-                    Voir les détails <span aria-hidden="true">→</span>
+                    {{ i18n.t('carte.viewDetails') }} <span aria-hidden="true">→</span>
                   </a>
                 </div>
               </article>

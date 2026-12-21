@@ -6,10 +6,10 @@
 
   <section class="login__layout" aria-labelledby="inscription-title">
     <div class="login__intro">
-      <p class="eyebrow">Dar Dmana · Cuisine marocaine</p>
-      <h1>Rejoignez-nous, <span>la table est prête.</span></h1>
+      <p class="eyebrow">{{ i18n.t('login.eyebrow') }}</p>
+      <h1>{{ i18n.t('signup.heroTitle') }} <span>{{ i18n.t('signup.heroHighlight') }}</span></h1>
       <p class="login__description">
-        Créez votre compte pour commander, payer et suivre vos commandes.
+        {{ i18n.t('signup.heroDesc') }}
       </p>
       <div class="login__ornament" aria-hidden="true">
         <span></span><span></span><span></span>
@@ -18,14 +18,14 @@
 
     <div class="login__card">
       <header class="login__header">
-        <p class="eyebrow">Bienvenue</p>
-        <h2 id="inscription-title">Créer un compte</h2>
-        <p>Quelques informations suffisent.</p>
+        <p class="eyebrow">{{ i18n.t('signup.eyebrow') }}</p>
+        <h2 id="inscription-title">{{ i18n.t('signup.title') }}</h2>
+        <p>{{ i18n.t('signup.subtitle') }}</p>
       </header>
 
       <form class="login__form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
         <div class="field">
-          <label class="field__label" for="prenom">Prénom</label>
+          <label class="field__label" for="prenom">{{ i18n.t('signup.firstName') }}</label>
           <input
             class="field__input"
             [class.field__input--invalid]="invalid('prenom')"
@@ -35,12 +35,12 @@
             required
           />
           @if (invalid('prenom')) {
-            <span class="field__error">Saisissez votre prénom.</span>
+            <span class="field__error">{{ i18n.t('signup.firstNameError') }}</span>
           }
         </div>
 
         <div class="field">
-          <label class="field__label" for="nom">Nom</label>
+          <label class="field__label" for="nom">{{ i18n.t('signup.lastName') }}</label>
           <input
             class="field__input"
             [class.field__input--invalid]="invalid('nom')"
@@ -50,12 +50,12 @@
             required
           />
           @if (invalid('nom')) {
-            <span class="field__error">Saisissez votre nom.</span>
+            <span class="field__error">{{ i18n.t('signup.lastNameError') }}</span>
           }
         </div>
 
         <div class="field">
-          <label class="field__label" for="email">Adresse email</label>
+          <label class="field__label" for="email">{{ i18n.t('login.emailLabel') }}</label>
           <input
             class="field__input"
             [class.field__input--invalid]="invalid('email')"
@@ -67,12 +67,12 @@
             required
           />
           @if (invalid('email')) {
-            <span class="field__error">Saisissez une adresse email valide.</span>
+            <span class="field__error">{{ i18n.t('login.emailError') }}</span>
           }
         </div>
 
         <div class="field">
-          <label class="field__label" for="motDePasse">Mot de passe</label>
+          <label class="field__label" for="motDePasse">{{ i18n.t('login.passwordLabel') }}</label>
           <div class="field__group">
             <input
               class="field__input"
@@ -81,25 +81,25 @@
               formControlName="motDePasse"
               [type]="showPassword() ? 'text' : 'password'"
               autocomplete="new-password"
-              placeholder="8 caractères minimum"
+              [placeholder]="i18n.t('signup.passwordPlaceholder')"
               required
             />
             <button
               class="field__toggle"
               type="button"
               (click)="togglePassword()"
-              [attr.aria-label]="showPassword() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+              [attr.aria-label]="showPassword() ? i18n.t('login.hide') : i18n.t('login.show')"
             >
-              {{ showPassword() ? 'Masquer' : 'Afficher' }}
+              {{ showPassword() ? i18n.t('login.hide') : i18n.t('login.show') }}
             </button>
           </div>
           @if (invalid('motDePasse')) {
-            <span class="field__error">Le mot de passe doit contenir entre 8 et 72 caractères.</span>
+            <span class="field__error">{{ i18n.t('signup.passwordError') }}</span>
           }
         </div>
 
         <div class="field">
-          <label class="field__label" for="confirmation">Confirmer le mot de passe</label>
+          <label class="field__label" for="confirmation">{{ i18n.t('signup.confirmLabel') }}</label>
           <input
             class="field__input"
             [class.field__input--invalid]="invalid('confirmation')"
@@ -110,7 +110,7 @@
             required
           />
           @if (invalid('confirmation')) {
-            <span class="field__error">Les deux mots de passe doivent être identiques.</span>
+            <span class="field__error">{{ i18n.t('signup.confirmError') }}</span>
           }
         </div>
 
@@ -118,7 +118,7 @@
           <p class="login__error" role="alert">
             {{ errorMessage }}
             @if (emailDejaUtilise()) {
-              <a routerLink="/login" [queryParams]="{ email: form.controls.email.value }">Se connecter</a>
+              <a routerLink="/login" [queryParams]="{ email: form.controls.email.value }">{{ i18n.t('login.submit') }}</a>
             }
           </p>
         }
@@ -126,15 +126,15 @@
         <button class="login__submit" type="submit" [disabled]="loading()">
           @if (loading()) {
             <span class="login__spinner" aria-hidden="true"></span>
-            Création du compte…
+            {{ i18n.t('signup.loading') }}
           } @else {
-            Créer mon compte <span aria-hidden="true">→</span>
+            {{ i18n.t('signup.submit') }} <span aria-hidden="true">→</span>
           }
         </button>
       </form>
 
-      <p class="login__back">Déjà un compte ? <a routerLink="/login">Se connecter</a></p>
-      <p class="login__back"><a routerLink="/">← Retour à l’accueil</a></p>
+      <p class="login__back">{{ i18n.t('signup.haveAccount') }} <a routerLink="/login">{{ i18n.t('login.submit') }}</a></p>
+      <p class="login__back"><a routerLink="/">{{ i18n.t('login.backHome') }}</a></p>
     </div>
   </section>
 </main>

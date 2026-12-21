@@ -33,7 +33,10 @@ public class Mappers {
                 plat.getPrix(),
                 plat.getDisponible(),
                 plat.getCategorie() != null ? plat.getCategorie().getId() : null,
-                plat.getImageUrl()
+                plat.getImageUrl(),
+                plat.getAllergenes(),
+                plat.getInfosImportantes(),
+                plat.getTempsPreparationMinutes()
         );
     }
 
@@ -45,6 +48,9 @@ public class Mappers {
         plat.setPrix(platDto.prix());
         plat.setDisponible(platDto.disponible());
         plat.setImageUrl(platDto.imageUrl());
+        plat.setAllergenes(platDto.allergenes());
+        plat.setInfosImportantes(platDto.infosImportantes());
+        plat.setTempsPreparationMinutes(platDto.tempsPreparationMinutes());
         return plat;
     }
 }

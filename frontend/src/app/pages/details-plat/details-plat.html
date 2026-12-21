@@ -2,36 +2,50 @@
   <section class="page container" aria-live="polite">
     <a routerLink="/carte" class="back-link">
       <span aria-hidden="true">←</span>
-      Retour à la carte
+      {{ i18n.t('details.back') }}
     </a>
 
     @if (loading()) {
-      <p class="status" role="status">Chargement des détails du plat...</p>
+      <p class="status" role="status">{{ i18n.t('details.loading') }}</p>
     } @else if (errorMessage()) {
       <p class="status error" role="alert">{{ errorMessage() }}</p>
     } @else if (plat(); as dish) {
       <article class="dish-details">
         <div class="dish-image">
-          <img [src]="dish.imageUrl || '/images/hero.jpg'" [alt]="dish.nom" />
+          <img
+            [src]="dish.imageUrl || '/images/hero.jpg'"
+            [alt]="dish.nom"
+            fetchpriority="high"
+            decoding="async"
+          />
         </div>
         <div class="dish-info">
-          <p class="eyebrow">Détails des plats</p>
+          <p class="eyebrow">{{ i18n.t('details.eyebrow') }}</p>
           <h1>{{ dish.nom }}</h1>
-          <p class="description">{{ dish.description || 'Aucune description disponible.' }}</p>
+          <p class="description">{{ dish.description || i18n.t('details.noDescription') }}</p>
           <p class="price">
-            {{ dish.prix === null ? 'Prix non renseigné' : formatPrice(dish.prix) }}
+            {{ dish.prix === null ? i18n.t('details.noPrice') : formatPrice(dish.prix) }}
           </p>
+          @if (dish.tempsPreparationMinutes) {
+            <p class="description">{{ i18n.t('details.prepTime') }} <strong>{{ dish.tempsPreparationMinutes }} min</strong></p>
+          }
+          @if (dish.allergenes) {
+            <p class="description"><strong>{{ i18n.t('details.allergens') }}</strong> {{ dish.allergenes }}</p>
+          }
+          @if (dish.infosImportantes) {
+            <p class="description"><strong>{{ i18n.t('details.importantInfo') }}</strong> {{ dish.infosImportantes }}</p>
+          }
           <p
             class="availability"
             [class.availability--available]="dish.disponible === true"
             [class.availability--unavailable]="dish.disponible === false"
           >
             @if (dish.disponible === true) {
-              Disponible
+              {{ i18n.t('details.available') }}
             } @else if (dish.disponible === false) {
-              Indisponible
+              {{ i18n.t('details.unavailable') }}
             } @else {
-              Disponibilité non renseignée
+              {{ i18n.t('details.unknownAvailability') }}
             }
           </p>
         </div>

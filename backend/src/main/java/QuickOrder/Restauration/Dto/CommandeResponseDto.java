@@ -11,6 +11,8 @@ public record CommandeResponseDto(
         LocalDateTime dateCreation,
         EtatCommande etat,
         ModeCommande modeCommande,
-        BigDecimal montantTotal
+        BigDecimal montantTotal,
+        String adresseLivraison,
+        boolean repasOffert
 ) {
 }

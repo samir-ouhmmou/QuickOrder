@@ -9,7 +9,12 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "paiement")
+@Table(
+        name = "paiement",
+        indexes = {
+                @Index(name = "idx_paiement_commande_date", columnList = "commande_id, date_paiement DESC")
+        }
+)
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -34,6 +39,9 @@ public class Paiement {
     private EtatPaiement etat = EtatPaiement.EN_ATTENTE;
 
     private String reference;
+
+    @Column(name = "idempotency_key", length = 128, unique = true)
+    private String idempotencyKey;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "commande_id", nullable = false)

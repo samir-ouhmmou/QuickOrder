@@ -2,6 +2,7 @@ import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { CategoryDto, CategoryService } from '../../services/category.service';
+import { I18nService } from '../../services/i18n.service';
 import { PlatDto, PlatService } from '../../services/plat.service';
 
 interface CategoryCard {
@@ -22,6 +23,7 @@ interface CategoryCard {
 export class Carte implements OnInit {
   private readonly categoryService = inject(CategoryService);
   private readonly platService = inject(PlatService);
+  readonly i18n = inject(I18nService);
 
   categories = signal<CategoryDto[]>([]);
   plats = signal<PlatDto[]>([]);

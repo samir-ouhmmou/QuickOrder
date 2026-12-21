@@ -4,6 +4,7 @@ import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Auth } from '../../services/auth/auth';
+import { I18nService } from '../../services/i18n.service';
 import { API_BASE_URL } from '../../core/api';
 
 @Component({
@@ -16,6 +17,7 @@ import { API_BASE_URL } from '../../core/api';
 export class Login {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(Auth);
+  readonly i18n = inject(I18nService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly platformId = inject(PLATFORM_ID);

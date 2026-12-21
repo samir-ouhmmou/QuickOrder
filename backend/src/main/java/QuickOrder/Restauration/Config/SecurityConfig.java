@@ -62,7 +62,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/category", "/api/category/**",
-                                "/api/plats", "/api/plats/**"
+                                "/api/plats", "/api/plats/**",
+                                "/api/table/qr/**"
                         ).permitAll()
                         .requestMatchers(
                                 HttpMethod.POST, "/api/category", "/api/category/**",
@@ -116,8 +117,8 @@ public class SecurityConfig {
         // Autoriser tous les headers
         configuration.setAllowedHeaders(List.of("*"));
 
-        // Autoriser l'en-tête Authorization
-        configuration.setExposedHeaders(List.of("Authorization"));
+        // Autoriser l'en-tête Authorization et Idempotency-Key
+        configuration.setExposedHeaders(List.of("Authorization", "Idempotency-Key"));
 
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();

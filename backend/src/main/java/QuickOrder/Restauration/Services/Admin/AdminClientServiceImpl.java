@@ -2,10 +2,15 @@ package QuickOrder.Restauration.Services.Admin;
 
 import QuickOrder.Restauration.Dto.Client.ClientDetailDTO;
 import QuickOrder.Restauration.Dto.Client.ClientResponseDTO;
+import QuickOrder.Restauration.Dto.PageResponseDto;
+import QuickOrder.Restauration.Exceptions.RousourceNNotFound;
 import QuickOrder.Restauration.Model.Client;
 import QuickOrder.Restauration.Model.Role;
 import QuickOrder.Restauration.Repository.ClientRepo;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,6 +19,8 @@ import java.util.List;
 @AllArgsConstructor
 @Transactional(readOnly = true)
 public class AdminClientServiceImpl implements AdminClientService {
+    private static final int MAX_PAGE_SIZE = 100;
+
     private final ClientRepo clientRepo;
     @Override
     public List<ClientResponseDTO> getAllClients() {
@@ -24,8 +31,25 @@ public class AdminClientServiceImpl implements AdminClientService {
     }
 
     @Override
+    public PageResponseDto<ClientResponseDTO> getClientsPage(int page, int size, String keyword, Boolean actif) {
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(Math.max(1, size), MAX_PAGE_SIZE);
+        String safeKeyword = keyword == null ? "" : keyword.trim();
+
+        Page<Client> clients = clientRepo.searchClientsPage(
+                Role.CLIENT,
+                actif,
+                safeKeyword,
+                PageRequest.of(safePage, safeSize, Sort.by(Sort.Order.asc("nom"), Sort.Order.asc("prenom")))
+        );
+        return PageResponseDto.from(clients, this::convertirEnDTO);
+    }
+
+    @Override
     public ClientDetailDTO getClientById(Long id) {
-        Client client= clientRepo.findById(id).filter(c->c.getRole()==Role.CLIENT).orElseThrow(()->new RuntimeException("Client introuvable"));
+        Client client= clientRepo.findById(id)
+                .filter(c->c.getRole()==Role.CLIENT)
+                .orElseThrow(()->new RousourceNNotFound("Client introuvable"));
         return new ClientDetailDTO(client.getId(),
                 client.getNom(),
                 client.getPrenom(),
@@ -37,7 +61,7 @@ public class AdminClientServiceImpl implements AdminClientService {
 
     @Override
     public List<ClientResponseDTO> rechercherClient(String keyword) {
-        if(keyword.isBlank()||keyword==null){
+        if (keyword == null || keyword.isBlank()) {
             return getAllClients();
         }
 

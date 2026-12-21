@@ -111,6 +111,12 @@
   white-space: nowrap;
 }
 
+.order-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
 .order-card__payment {
   display: inline-flex;
   gap: 0.4rem;

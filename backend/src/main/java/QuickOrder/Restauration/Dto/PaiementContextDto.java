@@ -9,6 +9,7 @@ public record PaiementContextDto(
         Long commandeId,
         BigDecimal montantTotal,
         ModeCommande modeCommande,
+        String adresseLivraison,
         EtatCommande etatCommande,
         PaiementResponseDto paiement
 ) {

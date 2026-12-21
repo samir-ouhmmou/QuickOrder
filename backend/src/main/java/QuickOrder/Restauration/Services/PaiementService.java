@@ -35,6 +35,7 @@ public class PaiementService {
                 commande.getId(),
                 commande.getMontantTotal(),
                 commande.getModeCommande(),
+                commande.getAdresseLivraison(),
                 commande.getEtat(),
                 paiement == null ? null : toResponse(paiement)
         );
@@ -42,8 +43,25 @@ public class PaiementService {
 
     @Transactional
     public PaiementResponseDto enregistrerModePaiement(PaiementRequestDto request, Long clientId) {
+        return enregistrerModePaiement(request, clientId, null);
+    }
+
+    @Transactional
+    public PaiementResponseDto enregistrerModePaiement(
+            PaiementRequestDto request,
+            Long clientId,
+            String idempotencyKey
+    ) {
         if (request == null || request.commandeId() == null || request.mode() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La commande et le mode de paiement sont obligatoires.");
+        }
+
+        String cleIdempotence = normaliserCleIdempotence(idempotencyKey);
+        if (cleIdempotence != null && clientId != null) {
+            var existantParCle = paiementRepo.findByIdempotencyKeyAndCommande_Client_Id(cleIdempotence, clientId);
+            if (existantParCle.isPresent()) {
+                return toResponse(existantParCle.get());
+            }
         }
 
         Commande commande = commandeClient(request.commandeId(), clientId);
@@ -69,7 +87,24 @@ public class PaiementService {
         paiement.setMode(request.mode());
         paiement.setEtat(EtatPaiement.EN_ATTENTE);
         paiement.setDatePaiement(LocalDateTime.now());
+        if (cleIdempotence != null) {
+            paiement.setIdempotencyKey(cleIdempotence);
+        }
         return toResponse(paiementRepo.save(paiement));
+    }
+
+    private String normaliserCleIdempotence(String key) {
+        if (key == null) {
+            return null;
+        }
+        String trimmed = key.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        if (trimmed.length() > 128) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La clé d'idempotence est trop longue.");
+        }
+        return trimmed;
     }
 
     private Commande commandeClient(Long commandeId, Long clientId) {

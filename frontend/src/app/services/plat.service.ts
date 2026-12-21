@@ -11,6 +11,9 @@ export interface PlatDto {
   disponible: boolean | null;
   categorieId: number | null;
   imageUrl: string | null;
+  allergenes?: string | null;
+  infosImportantes?: string | null;
+  tempsPreparationMinutes?: number | null;
 }
 
 export type PlatRequest = Omit<PlatDto, 'id'> & { categorieId: number };

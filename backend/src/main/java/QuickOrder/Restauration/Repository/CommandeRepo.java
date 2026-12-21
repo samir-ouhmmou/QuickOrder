@@ -2,6 +2,8 @@ package QuickOrder.Restauration.Repository;
 
 import QuickOrder.Restauration.Model.Commande;
 import QuickOrder.Restauration.Model.EtatCommande;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -10,11 +12,34 @@ import org.springframework.stereotype.Repository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface CommandeRepo extends JpaRepository<Commande,Long> {
     List<Commande> findByClient_IdOrderByDateCreationDesc(Long clientId);
+    Optional<Commande> findByIdempotencyKeyAndClient_Id(String idempotencyKey, Long clientId);
     long countByEtat(EtatCommande etat);
+
+    @Query("""
+        SELECT c
+        FROM Commande c
+        LEFT JOIN c.client cl
+        WHERE (:etat IS NULL OR c.etat = :etat)
+        AND (
+            :keyword = ''
+            OR CAST(c.id AS string) LIKE CONCAT('%', :keyword, '%')
+            OR (cl IS NOT NULL AND (
+                LOWER(cl.nom) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                OR LOWER(cl.prenom) LIKE LOWER(CONCAT('%', :keyword, '%'))
+                OR LOWER(cl.email) LIKE LOWER(CONCAT('%', :keyword, '%'))
+            ))
+        )
+    """)
+    Page<Commande> searchCommandesPage(
+            @Param("etat") EtatCommande etat,
+            @Param("keyword") String keyword,
+            Pageable pageable
+    );
     long countByDateCreationGreaterThanEqualAndDateCreationLessThan(
             LocalDateTime debut,
             LocalDateTime fin

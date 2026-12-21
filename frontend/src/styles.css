@@ -330,3 +330,12 @@ button.overview-stat { width: 100%; font: inherit; cursor: pointer; }
 @media (max-width: 1100px) { .overview-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 760px) { .overview-welcome { align-items: flex-start; padding: 1.25rem; } .overview-lower { grid-template-columns: 1fr; } }
 @media (max-width: 480px) { .overview-metrics { grid-template-columns: 1fr; } .overview-welcome { flex-direction: column; } .overview-stat { min-height: 96px; } .overview-quick-actions { display: grid; grid-template-columns: 1fr 1fr; } .overview-quick-actions button { justify-content: center; padding-inline: .5rem; text-align: center; } }
+
+html[dir='rtl'] body {
+  font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+  text-align: right;
+}
+
+html[dir='rtl'] .navbar__nav {
+  flex-direction: row;
+}

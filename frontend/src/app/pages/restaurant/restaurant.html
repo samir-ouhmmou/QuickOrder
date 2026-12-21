@@ -1,17 +1,23 @@
 <main class="order-page">
   <section class="order container">
-    <a class="order__back" routerLink="/">← Retour à l’accueil</a>
+    <a class="order__back" routerLink="/">{{ i18n.t('order.back') }}</a>
 
     <header class="order__header">
-      <p class="eyebrow">Dar Dmana · Cuisine marocaine</p>
-      <h1>Composez votre <span>commande</span></h1>
-      <p>Choisissez vos plats, ajustez les quantités et vérifiez votre récapitulatif.</p>
+      <p class="eyebrow">{{ i18n.t('order.eyebrow') }}</p>
+      <h1>{{ i18n.t('order.title') }} <span>{{ i18n.t('order.titleHighlight') }}</span></h1>
+      <p>{{ i18n.t('order.subtitle') }}</p>
     </header>
+
+    @if (qrTableNumero(); as numeroTable) {
+      <p class="order__notice" role="status">
+        {{ i18n.t('order.qrNoticePrefix') }} <strong>{{ i18n.t('order.qrTableWord') }} {{ numeroTable }}</strong> {{ i18n.t('order.qrNoticeSuffix') }}
+      </p>
+    }
 
     @if (!authenticated()) {
       <p class="order__notice" role="status">
-        <a routerLink="/login" [queryParams]="{ returnUrl: '/restaurant' }">Connectez-vous</a>
-        avec un compte client pour enregistrer votre commande.
+        <a routerLink="/login" [queryParams]="{ returnUrl: qrTableNumero() ? '/restaurant?table=' + qrTableNumero() : '/restaurant' }">{{ i18n.t('order.loginLink') }}</a>
+        {{ i18n.t('order.loginNoticeSuffix') }}
       </p>
     }
 
@@ -23,27 +29,30 @@
     }
     @if (confirmation(); as commande) {
       <p class="order__success" role="status">
-        Commande n°{{ commande.id }} enregistrée ({{ libelleMode(commande.modeCommande) }}).
-        Total : {{ formatPrix(commande.montantTotal) }}.
-        <a [routerLink]="['/paiement', commande.id]">
-          Choisir un mode de paiement
-        </a>
+        {{ i18n.t('order.savedPrefix') }}{{ commande.id }} {{ i18n.t('order.savedMid') }} ({{ libelleMode(commande.modeCommande) }}).
+        {{ i18n.t('order.totalLabel') }} {{ formatPrix(commande.montantTotal) }}.
+        <a [routerLink]="['/commande', commande.id, 'suivi']">{{ i18n.t('order.trackLive') }}</a>
+        @if (commande.montantTotal > 0) {
+          · <a [routerLink]="['/paiement', commande.id]">{{ i18n.t('order.choosePayment') }}</a>
+        } @else {
+          · {{ i18n.t('order.freeRewardNotice') }}
+        }
       </p>
     }
 
     <div class="order__layout">
       <section class="menu" aria-labelledby="menu-title">
-        <h2 id="menu-title">Notre menu</h2>
+        <h2 id="menu-title">{{ i18n.t('order.menuTitle') }}</h2>
         @if (chargementMenu()) {
-          <p class="order__message" role="status">Chargement du menu…</p>
+          <p class="order__message" role="status">{{ i18n.t('order.loadingMenu') }}</p>
         } @else if (categories().length === 0 && !erreurMenu()) {
-          <p class="order__message">Aucune catégorie disponible pour le moment.</p>
+          <p class="order__message">{{ i18n.t('order.noCategories') }}</p>
         } @else {
           @for (categorie of categories(); track categorie.id) {
             <section class="menu-category" [attr.aria-labelledby]="'category-' + categorie.id">
               <h3 [id]="'category-' + categorie.id">{{ categorie.nom }}</h3>
               @if (categorie.plats.length === 0) {
-                <p class="order__message">Aucun plat disponible dans cette catégorie.</p>
+                <p class="order__message">{{ i18n.t('order.noDishesInCategory') }}</p>
               } @else {
                 <div class="menu-category__items">
                   @for (plat of categorie.plats; track plat.id) {
@@ -53,11 +62,21 @@
                         [src]="plat.imageUrl || '/images/hero.jpg'"
                         [alt]="plat.nom"
                         loading="lazy"
+                        decoding="async"
                       />
                       <div class="dish__details">
                         <h4>{{ plat.nom }}</h4>
                         @if (plat.description) {
                           <p>{{ plat.description }}</p>
+                        }
+                        @if (plat.allergenes) {
+                          <p class="dish__meta"><strong>{{ i18n.t('order.allergens') }}</strong> {{ plat.allergenes }}</p>
+                        }
+                        @if (plat.infosImportantes) {
+                          <p class="dish__meta">{{ plat.infosImportantes }}</p>
+                        }
+                        @if (plat.tempsPreparationMinutes) {
+                          <p class="dish__meta">{{ i18n.t('order.prepPrefix') }}{{ plat.tempsPreparationMinutes }} min</p>
                         }
                       </div>
                       <div class="dish__action">
@@ -70,7 +89,7 @@
                           </div>
                         } @else {
                           <button class="btn btn-primary dish__add" type="button" (click)="ajouter(plat)">
-                            Ajouter
+                            {{ i18n.t('order.add') }}
                           </button>
                         }
                       </div>
@@ -84,9 +103,9 @@
       </section>
 
       <aside class="order-summary" aria-labelledby="summary-title">
-        <h2 id="summary-title">Récapitulatif</h2>
+        <h2 id="summary-title">{{ i18n.t('order.summaryTitle') }}</h2>
         @if (panier().length === 0) {
-          <p class="order__message">Votre commande est vide.</p>
+          <p class="order__message">{{ i18n.t('order.emptyCart') }}</p>
         } @else {
           <ul class="summary-list">
             @for (ligne of panier(); track ligne.plat.id) {
@@ -98,7 +117,7 @@
                 <div class="summary-item__actions">
                   <strong>{{ formatPrix((ligne.plat.prix ?? 0) * ligne.quantite) }}</strong>
                   <button type="button" class="summary-item__remove" (click)="retirer(ligne.plat.id)">
-                    Retirer
+                    {{ i18n.t('order.remove') }}
                   </button>
                 </div>
               </li>
@@ -107,12 +126,12 @@
         }
 
         <div class="summary-total">
-          <span>Total</span>
+          <span>{{ i18n.t('order.total') }}</span>
           <strong>{{ formatPrix(total()) }}</strong>
         </div>
 
         <fieldset class="order-mode">
-          <legend>Mode de commande</legend>
+          <legend>{{ i18n.t('order.modeLegend') }}</legend>
           <label>
             <input
               type="radio"
@@ -120,7 +139,7 @@
               [checked]="modeCommande() === 'SUR_PLACE'"
               (change)="choisirModeCommande('SUR_PLACE')"
             />
-            Sur place
+            {{ i18n.t('order.modeSurPlace') }}
           </label>
           <label>
             <input
@@ -129,29 +148,99 @@
               [checked]="modeCommande() === 'A_EMPORTER'"
               (change)="choisirModeCommande('A_EMPORTER')"
             />
-            À emporter
+            {{ i18n.t('order.modeEmporter') }}
           </label>
         </fieldset>
 
         @if (modeCommande() === 'SUR_PLACE') {
           <label class="table-select" for="table">
-            Table <span>(obligatoire)</span>
-            <select id="table" [disabled]="chargementTables()" (change)="choisirTable($event)">
-              <option value="">Choisir une table</option>
+            {{ i18n.t('order.tableLabel') }} <span>{{ i18n.t('order.required') }}</span>
+            <select id="table" [disabled]="chargementTables()" [value]="tableSelectionnee() ?? ''" (change)="choisirTable($event)">
+              <option value="">{{ i18n.t('order.chooseTable') }}</option>
               @for (table of tables(); track table.id) {
-                <option [value]="table.id">Table {{ table.numero }} · {{ table.capacite }} places</option>
+                <option [value]="table.id">{{ i18n.t('order.tableLabel') }} {{ table.numero }} · {{ table.capacite }} {{ i18n.t('order.places') }}</option>
               }
             </select>
           </label>
         }
 
+        <fieldset class="order-mode">
+          <legend>{{ i18n.t('order.modeDeliveryLegend') }}</legend>
+          <label>
+            <input
+              type="radio"
+              name="modeCommande"
+              [checked]="modeCommande() === 'A_DOMICILE'"
+              (change)="choisirModeCommande('A_DOMICILE')"
+            />
+            {{ i18n.t('order.modeDomicile') }} <span class="delivery-free">{{ i18n.t('order.deliveryFree') }}</span>
+          </label>
+        </fieldset>
+
+        @if (modeCommande() === 'A_DOMICILE') {
+          <label class="table-select" for="adresseLivraison">
+            {{ i18n.t('order.addressLabel') }} <span>{{ i18n.t('order.required') }}</span>
+            <textarea
+              id="adresseLivraison"
+              name="adresseLivraison"
+              [(ngModel)]="adresseLivraison"
+              maxlength="500"
+              rows="3"
+              autocomplete="street-address"
+              [placeholder]="i18n.t('order.addressPlaceholder')"
+              required
+            ></textarea>
+          </label>
+        }
+
+        @if (authenticated()) {
+          <section class="loyalty-card" aria-label="Programme de fidélité">
+            <h3>{{ i18n.t('order.loyaltyTitle') }}</h3>
+            @if (erreurFidelite()) {
+              <p class="order__error" role="alert">{{ erreurFidelite() }}</p>
+            } @else if (fidelite(); as solde) {
+              <p>
+                {{ i18n.t('order.loyaltyPointsPrefix') }} <strong>{{ solde.points }}</strong> {{ i18n.t('order.loyaltyPointsSuffix') }}
+              </p>
+              @if (solde.repasOffertsDisponibles > 0) {
+                <label class="table-select" for="platOffert">
+                  {{ i18n.t('order.rewardSelectLabel') }}
+                  <select id="platOffert" (change)="choisirPlatOffert($event)">
+                    <option value="">{{ i18n.t('order.rewardNone') }}</option>
+                    @for (plat of platsDisponibles(); track plat.id) {
+                      <option [value]="plat.id">{{ plat.nom }} · {{ formatPrix(plat.prix) }}</option>
+                    }
+                  </select>
+                </label>
+                <small>{{ i18n.t('order.rewardHint') }}</small>
+              } @else {
+                <p>{{ i18n.t('order.loyaltyRemainingPrefix') }} {{ solde.pointsPourProchainRepas }} {{ i18n.t('order.loyaltyRemainingSuffix') }}</p>
+              }
+            }
+          </section>
+        }
+
+        @if (platOffertId(); as selectedPlatId) {
+          @for (plat of platsDisponibles(); track plat.id) {
+            @if (plat.id === selectedPlatId) {
+              <div class="summary-item summary-item--reward">
+                <div>
+                  <strong>{{ plat.nom }} · {{ i18n.t('order.rewardBadge') }}</strong>
+                  <span>{{ i18n.t('order.rewardSub') }}</span>
+                </div>
+                <strong>{{ i18n.t('order.free') }}</strong>
+              </div>
+            }
+          }
+        }
+
         <button
           class="btn btn-primary order-summary__submit"
           type="button"
-          [disabled]="envoiEnCours() || (authenticated() && panier().length === 0)"
+          [disabled]="envoiEnCours() || (authenticated() && panier().length === 0 && platOffertId() === null)"
           (click)="creerCommande()"
         >
-          {{ envoiEnCours() ? 'Envoi en cours…' : 'Confirmer la commande' }}
+          {{ envoiEnCours() ? i18n.t('order.sending') : i18n.t('order.submit') }}
         </button>
         @if (erreurCommande()) {
           <p class="order__error" role="alert">{{ erreurCommande() }}</p>

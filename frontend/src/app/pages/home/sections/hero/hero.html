@@ -5,22 +5,21 @@
 
   <div class="container hero__content">
     <h1 class="hero__title">
-      Experience Authentic<br />
-      <span>Moroccan</span> Cuisine
+      {{ i18n.t('hero.title1') }}<br />
+      <span>{{ i18n.t('hero.titleHighlight') }}</span> {{ i18n.t('hero.title2') }}
     </h1>
 
     <p class="hero__text">
-      Dar Dmana brings the rich flavors and traditions of Morocco to your special events
-      with exceptional, authentic catering services.
+      {{ i18n.t('hero.text') }}
     </p>
 
     <div class="hero__actions">
-      <a class="btn btn-primary" routerLink="/restaurant">Reserve a Table</a>
-      <a class="btn btn-light" routerLink="/" fragment="chefs">Meet Our Chef</a>
+      <a class="btn btn-primary" routerLink="/restaurant">{{ i18n.t('hero.ctaOrder') }}</a>
+      <a class="btn btn-light" routerLink="/" fragment="chefs">{{ i18n.t('hero.ctaChefs') }}</a>
     </div>
   </div>
 
-  <a class="hero__scroll" routerLink="/" fragment="about" aria-label="Défiler vers le bas">
+  <a class="hero__scroll" routerLink="/" fragment="about" [attr.aria-label]="i18n.t('hero.scrollDown')">
     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
       <path d="M12 4v16M5 13l7 7 7-7" />
     </svg>

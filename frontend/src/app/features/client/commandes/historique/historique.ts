@@ -6,6 +6,7 @@ import {
   CommandeService,
   ModeCommande,
 } from '../../../../services/commande.service';
+import { I18nService } from '../../../../services/i18n.service';
 
 @Component({
   selector: 'app-historique-commandes',
@@ -16,6 +17,7 @@ import {
 })
 export class HistoriqueCommandes implements OnInit {
   private readonly commandeService = inject(CommandeService);
+  readonly i18n = inject(I18nService);
 
   readonly commandes = signal<CommandeResponseDto[]>([]);
   readonly loading = signal(true);
@@ -40,28 +42,11 @@ export class HistoriqueCommandes implements OnInit {
   }
 
   libelleStatut(etat: string): string {
-    switch (etat) {
-      case 'EN_ATTENTE':
-        return 'En attente';
-      case 'EN_PREPARATION':
-        return 'En préparation';
-      case 'PRETE':
-        return 'Prête';
-      case 'SERVIE':
-        return 'Servie';
-      case 'PAYEE':
-        return 'Payée';
-      case 'ANNULEE':
-        return 'Annulée';
-      default:
-        return etat;
-    }
+    return this.i18n.statusLabel(etat);
   }
 
   libelleMode(mode: ModeCommande | null): string {
-    if (mode === 'SUR_PLACE') return 'Sur place';
-    if (mode === 'A_EMPORTER') return 'À emporter';
-    return 'Non précisé';
+    return this.i18n.modeLabel(mode);
   }
 
   formatDate(dateCreation: string): string {

@@ -1,0 +1,122 @@
+<main class="tracking-page">
+  <section class="tracking container" aria-live="polite">
+    <a class="tracking__back" routerLink="/client/historique">{{ i18n.t('tracking.back') }}</a>
+
+    @if (loading()) {
+      <p class="tracking__notice" role="status">{{ i18n.t('tracking.loading') }}</p>
+    } @else if (errorMessage() && !suivi()) {
+      <div class="tracking__error" role="alert">
+        <p>{{ errorMessage() }}</p>
+        <button type="button" class="btn btn-primary" (click)="actualiser()">{{ i18n.t('tracking.retry') }}</button>
+      </div>
+    } @else if (suivi(); as order) {
+      <section class="tracking__card">
+      <header class="tracking__header">
+        <div>
+          <p class="eyebrow">{{ i18n.t('tracking.eyebrow') }}</p>
+          <h1>{{ i18n.t('tracking.orderLabel') }} <span>n°{{ order.commandeId }}</span></h1>
+          <p class="tracking__meta">
+            {{ libelleMode(order.modeCommande) }}
+            @if (order.numeroTable) {
+              · {{ i18n.t('order.tableLabel') }} {{ order.numeroTable }}
+            }
+            · {{ formatPrix(order.montantTotal) }}
+          </p>
+        </div>
+
+        <div class="tracking__status-pill" [attr.data-mode]="connectionMode()">
+          @if (connectionMode() === 'live') {
+            <span class="dot"></span> {{ i18n.t('tracking.live') }}
+          } @else if (connectionMode() === 'polling') {
+            <span class="dot dot--warn"></span> {{ i18n.t('tracking.polling') }}
+          } @else {
+            {{ i18n.t('tracking.closed') }}
+          }
+        </div>
+      </header>
+
+      @if (errorMessage()) {
+        <p class="tracking__warning" role="alert">{{ errorMessage() }}</p>
+      }
+
+      @if (order.estPrete) {
+        <section class="tracking__alert tracking__alert--ready" role="status">
+          <strong>{{ i18n.t('tracking.readyTitle') }}</strong>
+          <span>{{ order.messageNotification }}</span>
+        </section>
+      } @else if (order.etapeClient === 'ANNULEE') {
+        <section class="tracking__alert tracking__alert--cancelled" role="alert">
+          <strong>{{ i18n.t('tracking.cancelledTitle') }}</strong>
+          <span>{{ order.messageNotification }}</span>
+        </section>
+      } @else {
+        <section class="tracking__alert" role="status">
+          <strong>{{ order.messageNotification }}</strong>
+          <span>{{ i18n.t('tracking.lastUpdate') }} {{ formatDate(order.dateMiseAJour) }}</span>
+        </section>
+      }
+
+      @if (order.etapeClient !== 'ANNULEE') {
+        <div class="progress-track" aria-label="Avancement de la commande">
+          <div class="progress-bar" [style.width.%]="order.progression"></div>
+        </div>
+
+        <ol class="stepper">
+          @for (step of steps; track step.key; let i = $index) {
+            <li
+              class="step"
+              [class.step--done]="isStepDone(i)"
+              [class.step--current]="isStepCurrent(i)"
+            >
+              <span class="step__badge" aria-hidden="true">
+                @if (isStepDone(i)) {
+                  ✓
+                } @else {
+                  {{ i + 1 }}
+                }
+              </span>
+              <div class="step__content">
+                <h2>{{ i18n.t(step.labelKey) }}</h2>
+                <p>{{ i18n.t(step.descriptionKey) }}</p>
+              </div>
+            </li>
+          }
+        </ol>
+      }
+
+      <div class="tracking__actions">
+        @if (order.montantTotal > 0 && order.etat !== 'PAYEE' && order.etat !== 'ANNULEE') {
+          <a class="btn btn-primary" [routerLink]="['/paiement', order.commandeId]">
+            {{ i18n.t('tracking.managePayment') }}
+          </a>
+        }
+        <button type="button" class="btn btn-outline" (click)="actualiser()">
+          ↻ {{ i18n.t('tracking.refresh') }}
+        </button>
+        @if (notificationsSupported() && !notificationsEnabled() && !order.estTerminee) {
+          <button type="button" class="btn btn-outline" (click)="activerNotifications()">
+            {{ i18n.t('tracking.enableNotif') }}
+          </button>
+        }
+      </div>
+
+      <footer class="tracking__details">
+        <div>
+          <span>{{ i18n.t('tracking.placedOn') }}</span>
+          <strong>{{ formatDate(order.dateCreation) }}</strong>
+        </div>
+        <div>
+          <span>{{ i18n.t('tracking.mode') }}</span>
+          <strong>{{ libelleMode(order.modeCommande) }}</strong>
+        </div>
+        @if (order.adresseLivraison) {
+          <div>
+            <span>{{ i18n.t('tracking.deliveryAddress') }}</span>
+            <strong>{{ order.adresseLivraison }}</strong>
+          </div>
+        }
+      </footer>
+      </section>
+    }
+  </section>
+</main>

@@ -27,6 +27,8 @@ public class LigneCommande {
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal sousTotal;
 
+    private Boolean gratuite = false;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "commande_id", nullable = false)
     private Commande commande;

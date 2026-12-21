@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { PlatDto, PlatService } from '../../services/plat.service';
 import { Auth } from '../../services/auth/auth';
+import { I18nService } from '../../services/i18n.service';
 import { PanierService } from '../../services/panier.service';
 
 @Component({
@@ -18,6 +19,7 @@ export class Plats implements OnInit {
   private readonly platService = inject(PlatService);
   private readonly auth = inject(Auth);
   private readonly panierService = inject(PanierService);
+  readonly i18n = inject(I18nService);
 
   readonly plats = signal<PlatDto[]>([]);
   readonly panier = this.panierService.lignes;

@@ -46,6 +46,12 @@
 
     <!-- Filters -->
     <div class="filters">
+      <input
+        type="search"
+        placeholder="Rechercher par n° ou client..."
+        [value]="keyword()"
+        (keyup.enter)="applySearch($any($event.target).value)"
+      />
       <button type="button" class="filter-btn" [class.filter-btn--active]="filterEtat() === 'TOUTES'" (click)="setFilter('TOUTES')">Toutes</button>
       @for (etat of etats; track etat) {
         <button type="button" class="filter-btn" [class.filter-btn--active]="filterEtat() === etat" (click)="setFilter(etat)">{{ etatLabel(etat) }}</button>
@@ -64,7 +70,7 @@
                 <th>#</th>
                 <th>Date</th>
                 <th>Client</th>
-                <th>Table</th>
+                <th>Mode / livraison</th>
                 <th>Montant</th>
                 <th>Statut</th>
                 <th>Actions</th>
@@ -76,7 +82,15 @@
                   <td class="cell-id">{{ cmd.id }}</td>
                   <td>{{ cmd.dateCreation | date:'dd/MM/yyyy HH:mm' }}</td>
                   <td>{{ cmd.nomClient ?? '—' }}</td>
-                  <td>{{ cmd.numeroTable ?? '—' }}</td>
+                  <td>
+                    @if (cmd.modeCommande === 'A_DOMICILE') {
+                      Livraison · {{ cmd.adresseLivraison }}
+                    } @else if (cmd.modeCommande === 'SUR_PLACE') {
+                      Sur place · table {{ cmd.numeroTable ?? '—' }}
+                    } @else {
+                      À emporter
+                    }
+                  </td>
                   <td class="cell-amount">{{ cmd.montantTotal | currency:'MAD':'symbol':'1.2-2' }}</td>
                   <td><span class="badge" [class]="etatClass(cmd.etat)">{{ etatLabel(cmd.etat) }}</span></td>
                   <td class="cell-actions">
@@ -92,6 +106,13 @@
               }
             </tbody>
           </table>
+        </div>
+        <div class="filters" style="justify-content: space-between; margin-top: 1rem;">
+          <span>{{ totalElements() }} commande(s) · Page {{ page() + 1 }} / {{ totalPages() || 1 }}</span>
+          <div style="display: flex; gap: 0.5rem;">
+            <button type="button" class="btn btn--sm btn--outline" [disabled]="page() === 0" (click)="previousPage()">← Précédent</button>
+            <button type="button" class="btn btn--sm btn--outline" [disabled]="page() + 1 >= totalPages()" (click)="nextPage()">Suivant →</button>
+          </div>
         </div>
       }
     </section>
@@ -111,8 +132,20 @@
             <dd>{{ cmd.dateCreation | date:'dd/MM/yyyy à HH:mm' }}</dd>
             <dt>Client</dt>
             <dd>{{ cmd.nomClient ?? 'Non renseigné' }}</dd>
-            <dt>Table</dt>
-            <dd>{{ cmd.numeroTable ?? 'Non renseignée' }}</dd>
+            <dt>Mode</dt>
+            <dd>
+              @if (cmd.modeCommande === 'A_DOMICILE') {
+                Livraison à domicile
+              } @else if (cmd.modeCommande === 'SUR_PLACE') {
+                Sur place · table {{ cmd.numeroTable ?? 'Non renseignée' }}
+              } @else {
+                À emporter
+              }
+            </dd>
+            @if (cmd.modeCommande === 'A_DOMICILE') {
+              <dt>Adresse</dt>
+              <dd>{{ cmd.adresseLivraison }}</dd>
+            }
             <dt>Statut</dt>
             <dd><span class="badge" [class]="etatClass(cmd.etat)">{{ etatLabel(cmd.etat) }}</span></dd>
             <dt>Commentaire</dt>
@@ -128,7 +161,7 @@
               <tbody>
                 @for (ligne of cmd.lignes; track ligne.id) {
                   <tr>
-                    <td>{{ ligne.nomPlat }}</td>
+                    <td>{{ ligne.nomPlat }} @if (ligne.gratuite) { <strong>· Offert</strong> }</td>
                     <td>{{ ligne.quantite }}</td>
                     <td>{{ ligne.prixUnitaire | currency:'MAD':'symbol':'1.2-2' }}</td>
                     <td>{{ ligne.sousTotal | currency:'MAD':'symbol':'1.2-2' }}</td>
@@ -147,11 +180,14 @@
           @if (cmd.etat !== 'ANNULEE' && cmd.etat !== 'PAYEE') {
             <div class="detail-actions">
               <label>Changer le statut :</label>
+              @if (cmd.modeCommande === 'A_DOMICILE') {
+                <p class="notice">Après la préparation, confirmez « Payée » uniquement lorsque la commande a été remise et réglée au domicile.</p>
+              } @else if (cmd.modeCommande === 'A_EMPORTER') {
+                <p class="notice">Confirmez « Payée » après la remise de la commande au client.</p>
+              }
               <div class="status-btns">
-                @for (etat of etats; track etat) {
-                  @if (etat !== 'ANNULEE' && etat !== cmd.etat) {
-                    <button type="button" class="btn btn--sm btn--outline" [disabled]="actionLoading()" (click)="changerStatut(cmd.id, etat)">{{ etatLabel(etat) }}</button>
-                  }
+                @for (etat of transitionsSuivantes(cmd); track etat) {
+                  <button type="button" class="btn btn--sm btn--outline" [disabled]="actionLoading()" (click)="changerStatut(cmd.id, etat)">{{ etatLabel(etat) }}</button>
                 }
               </div>
             </div>

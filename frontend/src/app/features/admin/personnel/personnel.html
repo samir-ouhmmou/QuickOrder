@@ -76,11 +76,12 @@
             type="text"
             placeholder="Rechercher un employé..."
             [(ngModel)]="keyword"
+            (keyup.enter)="applyFilters()"
           />
-          <span>⌕</span>
+          <button type="button" (click)="applyFilters()" aria-label="Rechercher">⌕</button>
         </div>
 
-        <select [(ngModel)]="roleFilter">
+        <select [(ngModel)]="roleFilter" (change)="applyFilters()">
           <option value="TOUS">Tous les rôles</option>
           <option value="GERANT">Gérant</option>
           <option value="CUISINIER">Cuisinier</option>
@@ -177,7 +178,11 @@
     </div>
 
     <div class="table-footer">
-      {{ filteredPersonnel.length }} employé(s) affiché(s)
+      <span>{{ totalElements() }} employé(s) · Page {{ page() + 1 }} / {{ totalPages() || 1 }}</span>
+      <div class="pagination-controls">
+        <button type="button" (click)="previousPage()" [disabled]="page() === 0">← Précédent</button>
+        <button type="button" (click)="nextPage()" [disabled]="page() + 1 >= totalPages()">Suivant →</button>
+      </div>
     </div>
 
     } @else {

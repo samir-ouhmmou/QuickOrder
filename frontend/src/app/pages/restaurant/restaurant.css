@@ -218,6 +218,39 @@
   text-decoration: underline;
 }
 
+.loyalty-card {
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border: 1px solid rgba(217, 130, 75, 0.4);
+  border-radius: 10px;
+  background: rgba(217, 130, 75, 0.08);
+}
+
+.loyalty-card h3 {
+  margin-bottom: 0.5rem;
+  color: var(--color-primary);
+  font-family: var(--font-title);
+}
+
+.loyalty-card p,
+.loyalty-card small {
+  color: rgba(255, 255, 255, 0.75);
+  line-height: 1.5;
+}
+
+.delivery-free {
+  color: #b6dfb1;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.summary-item--reward {
+  margin-top: 0.75rem;
+  border: 1px dashed rgba(217, 130, 75, 0.6);
+  border-radius: 8px;
+  padding: 0.8rem;
+}
+
 .summary-total {
   display: flex;
   justify-content: space-between;
@@ -305,4 +338,10 @@
   .menu-category {
     padding: 1rem;
   }
+}
+
+.dish__meta {
+  font-size: 0.85rem;
+  opacity: 0.85;
+  margin-top: 0.25rem;
 }

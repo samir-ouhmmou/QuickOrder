@@ -5,7 +5,7 @@
     <button
       class="navbar__burger"
       type="button"
-      aria-label="Ouvrir le menu"
+      [attr.aria-label]="i18n.t('nav.openMenu')"
       [attr.aria-expanded]="menuOpen()"
       (click)="toggleMenu()"
     >
@@ -27,25 +27,48 @@
         </svg>
       </a>
 
-      @for (link of links; track link.label) {
+      @for (link of links; track link.key) {
         <a class="navbar__link" [routerLink]="link.path" [fragment]="link.fragment" (click)="closeMenu()">
-          {{ link.label }}
+          {{ i18n.t(link.key) }}
         </a>
       }
 
       @if (auth.isManager()) {
-        <a class="navbar__link" routerLink="/gerant" (click)="closeMenu()">Gestion</a>
-        <a class="navbar__link" routerLink="/gerant/tables" (click)="closeMenu()">Tables</a>
-        <a class="navbar__link" routerLink="/gerant/stock" (click)="closeMenu()">Stock</a>
-        <a class="navbar__link" routerLink="/gerant/paiements" (click)="closeMenu()">Paiements</a>
+        <a class="navbar__link" routerLink="/gerant" (click)="closeMenu()">{{ i18n.t('nav.manager') }}</a>
+        <a class="navbar__link" routerLink="/gerant/tables" (click)="closeMenu()">{{ i18n.t('nav.tables') }}</a>
+        <a class="navbar__link" routerLink="/gerant/stock" (click)="closeMenu()">{{ i18n.t('nav.stock') }}</a>
+        <a class="navbar__link" routerLink="/gerant/paiements" (click)="closeMenu()">{{ i18n.t('nav.payments') }}</a>
       }
 
       @if (auth.getToken() && auth.currentRole() === 'CLIENT') {
-        <a class="navbar__link" routerLink="/client/historique" (click)="closeMenu()">Mes commandes</a>
-        <a class="navbar__link" routerLink="/client/profil" (click)="closeMenu()">Mon profil</a>
+        <a class="navbar__link" routerLink="/client/historique" (click)="closeMenu()">{{ i18n.t('nav.myOrders') }}</a>
+        <a class="navbar__link" routerLink="/client/profil" (click)="closeMenu()">{{ i18n.t('nav.myProfile') }}</a>
       }
 
-      <a class="btn btn-accent" routerLink="/login" fragment="contact" >Se connecter</a>
+      <div class="lang-switch" role="group" [attr.aria-label]="i18n.t('nav.langSwitch')">
+        <button
+          type="button"
+          class="lang-switch__btn"
+          [class.active]="i18n.lang() === 'fr'"
+          (click)="setLang('fr')"
+        >
+          FR
+        </button>
+        <button
+          type="button"
+          class="lang-switch__btn"
+          [class.active]="i18n.lang() === 'ar'"
+          (click)="setLang('ar')"
+        >
+          الدارجة
+        </button>
+      </div>
+
+      @if (auth.getToken()) {
+        <button class="btn btn-accent" type="button" (click)="logout()">{{ i18n.t('nav.logout') }}</button>
+      } @else {
+        <a class="btn btn-accent" routerLink="/login" fragment="contact" (click)="closeMenu()">{{ i18n.t('nav.login') }}</a>
+      }
     </nav>
   </div>
 </header>

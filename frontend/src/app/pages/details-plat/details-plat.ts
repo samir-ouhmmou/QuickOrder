@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { I18nService } from '../../services/i18n.service';
 import { PlatDto, PlatService } from '../../services/plat.service';
 
 @Component({
@@ -13,6 +14,7 @@ import { PlatDto, PlatService } from '../../services/plat.service';
 export class DetailsPlat implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly platService = inject(PlatService);
+  readonly i18n = inject(I18nService);
 
   readonly plat = signal<PlatDto | null>(null);
   readonly loading = signal(true);

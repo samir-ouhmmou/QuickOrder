@@ -1,14 +1,14 @@
 <section class="chefs" id="chefs">
   <div class="container">
     <header class="chefs__header">
-      <h2 class="chefs__title">Meet Our <span>Chefs</span></h2>
+      <h2 class="chefs__title">{{ i18n.t('home.chefsTitle') }} <span>{{ i18n.t('home.chefsHighlight') }}</span></h2>
       <p class="chefs__subtitle">
-        The passion and expertise behind every dish we bring to your table.
+        {{ i18n.t('home.chefsSubtitle') }}
       </p>
     </header>
 
     <div class="chefs__grid">
-      @for (chef of chefs; track chef.name) {
+      @for (chef of chefs(); track chef.photo) {
         <article class="chef-card">
           <div class="chef-card__photo">
             <img [src]="chef.photo" [alt]="chef.name" loading="lazy" />
