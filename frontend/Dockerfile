@@ -15,6 +15,9 @@ RUN npx ng build --configuration production
 # ---------- Étape 2 : runtime SSR (Node seul, sans node_modules) ----------
 FROM node:24-alpine AS runtime
 
+# Correctifs de sécurité Alpine publiés après l'image de base (busybox, openssl...).
+RUN apk upgrade --no-cache
+
 # Le bundle serveur Angular embarque Express : npm/npx/corepack sont inutiles au runtime
 # (surface d'attaque et vulnérabilités en moins).
 RUN rm -rf /usr/local/lib/node_modules /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /opt/yarn* /usr/local/bin/yarn*

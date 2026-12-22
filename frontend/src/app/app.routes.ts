@@ -139,6 +139,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/admin/dashboard/dashboard').then((m) => m.Dashboard),
       },
       {
+        path: 'commandes',
+        title: 'Gestion des commandes | Dar Dmana',
+        loadComponent: () =>
+          import('./features/gerant/commandes/commandes').then((m) => m.GerantCommandes),
+      },
+      {
         path: 'clients',
         title: 'Gestion des clients | Dar Dmana',
         loadComponent: () => import('./features/admin/clients/client').then((m) => m.AdminClients),

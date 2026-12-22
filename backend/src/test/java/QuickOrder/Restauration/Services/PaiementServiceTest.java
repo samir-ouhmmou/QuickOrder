@@ -45,7 +45,7 @@ class PaiementServiceTest {
     }
 
     @Test
-    void recordsTheServerAmountAsPendingWithoutAcceptingThePayment() {
+    void acceptsThePaymentDirectlyWithTheServerAmount() {
         Commande commande = commande();
         when(commandeRepo.findById(42L)).thenReturn(Optional.of(commande));
         when(paiementRepo.findFirstByCommande_IdOrderByDatePaiementDesc(42L))
@@ -65,9 +65,23 @@ class PaiementServiceTest {
         assertEquals(42L, result.commandeId());
         assertEquals(new BigDecimal("125.50"), result.montant());
         assertEquals(ModePaiement.CARTE, result.mode());
-        assertEquals(EtatPaiement.EN_ATTENTE, result.etat());
+        assertEquals(EtatPaiement.ACCEPTE, result.etat());
+        assertEquals(EtatCommande.EN_ATTENTE, commande.getEtat());
         assertNotNull(result.datePaiement());
         verify(paiementRepo).save(any(Paiement.class));
+    }
+
+    @Test
+    void payingAServedOrderMarksItAsPaid() {
+        Commande commande = commande();
+        commande.setEtat(EtatCommande.SERVIE);
+        when(commandeRepo.findById(42L)).thenReturn(Optional.of(commande));
+        when(paiementRepo.findFirstByCommande_IdOrderByDatePaiementDesc(42L)).thenReturn(Optional.empty());
+        when(paiementRepo.save(any(Paiement.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.enregistrerModePaiement(new PaiementRequestDto(42L, ModePaiement.ESPECES), 7L);
+
+        assertEquals(EtatCommande.PAYEE, commande.getEtat());
     }
 
     @Test

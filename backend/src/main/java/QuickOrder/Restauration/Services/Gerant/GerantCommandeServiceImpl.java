@@ -108,6 +108,13 @@ public class GerantCommandeServiceImpl implements GerantCommandeService {
         if (commande.getEtat() == EtatCommande.PAYEE) {
             throw new IllegalArgumentException("Impossible d'annuler une commande déjà payée.");
         }
+        // Le client paie dès la commande : l'annulation rembourse, sinon le montant resterait dans le chiffre d'affaires.
+        paiementRepo.findFirstByCommande_IdOrderByDatePaiementDesc(id)
+                .filter(paiement -> paiement.getEtat() == EtatPaiement.ACCEPTE)
+                .ifPresent(paiement -> {
+                    paiement.rembourser();
+                    paiementRepo.save(paiement);
+                });
 
         commande.annuler();
         rembourserPointsFidelite(commande);
@@ -136,15 +143,15 @@ public class GerantCommandeServiceImpl implements GerantCommandeService {
         if (commande.getEtat() == nouveauStatut) {
             return toDTO(commande);
         }
+        if (nouveauStatut == EtatCommande.ANNULEE) {
+            return annulerCommande(id);
+        }
         if (nouveauStatut == EtatCommande.PAYEE) {
             verifierCommandeRemise(commande);
             accepterPaiement(commande);
             attribuerPointFidelite(commande);
         }
         verifierTransition(commande.getEtat(), nouveauStatut);
-        if (nouveauStatut == EtatCommande.ANNULEE) {
-            rembourserPointsFidelite(commande);
-        }
 
         commande.changerEtat(nouveauStatut);
         Commande saved = commandeRepo.save(commande);
@@ -192,8 +199,11 @@ public class GerantCommandeServiceImpl implements GerantCommandeService {
         Paiement paiement = paiementRepo.findFirstByCommande_IdOrderByDatePaiementDesc(commande.getId())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Aucun mode de paiement n'a été enregistré pour cette commande."));
-        if (paiement.getEtat() != EtatPaiement.EN_ATTENTE
-                && paiement.getEtat() != EtatPaiement.ACCEPTE) {
+        // Déjà payé par le client : conserver la date d'encaissement.
+        if (paiement.getEtat() == EtatPaiement.ACCEPTE) {
+            return;
+        }
+        if (paiement.getEtat() != EtatPaiement.EN_ATTENTE) {
             throw new IllegalArgumentException("Le paiement enregistré ne peut pas être accepté.");
         }
         paiement.setEtat(EtatPaiement.ACCEPTE);

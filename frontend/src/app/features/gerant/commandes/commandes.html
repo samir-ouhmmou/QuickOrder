@@ -1,11 +1,11 @@
-<main class="commandes-page">
+<main class="commandes-page" [class.commandes-page--embedded]="isEmbeddedInAdmin()">
   <header class="page-heading">
     <div>
       <p class="eyebrow">Dar Dmana · Gestion des commandes</p>
       <h1>Commandes</h1>
       <p class="intro">Suivez, confirmez et gérez toutes les commandes du restaurant.</p>
     </div>
-    <a class="back-link" routerLink="/gerant/dashboard">← Tableau de bord</a>
+    <a class="back-link" [routerLink]="dashboardUrl()">← Tableau de bord</a>
   </header>
 
   <!-- Feedback -->
@@ -47,6 +47,7 @@
     <!-- Filters -->
     <div class="filters">
       <input
+        class="search-input"
         type="search"
         placeholder="Rechercher par n° ou client..."
         [value]="keyword()"
@@ -107,9 +108,9 @@
             </tbody>
           </table>
         </div>
-        <div class="filters" style="justify-content: space-between; margin-top: 1rem;">
+        <div class="pagination">
           <span>{{ totalElements() }} commande(s) · Page {{ page() + 1 }} / {{ totalPages() || 1 }}</span>
-          <div style="display: flex; gap: 0.5rem;">
+          <div class="pagination__actions">
             <button type="button" class="btn btn--sm btn--outline" [disabled]="page() === 0" (click)="previousPage()">← Précédent</button>
             <button type="button" class="btn btn--sm btn--outline" [disabled]="page() + 1 >= totalPages()" (click)="nextPage()">Suivant →</button>
           </div>

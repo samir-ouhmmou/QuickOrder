@@ -50,8 +50,8 @@ export class Navbar {
   }
 
   logout(): void {
-    this.auth.logout();
     this.closeMenu();
+    this.auth.logout();
     void this.router.navigateByUrl('/login');
   }
 }

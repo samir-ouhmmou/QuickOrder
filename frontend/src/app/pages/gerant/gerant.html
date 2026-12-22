@@ -1,8 +1,8 @@
 <div class="manager-layout">
   <aside class="manager-sidebar" [class.manager-sidebar--open]="sidebarOpen()">
-    <a class="manager-brand" routerLink="/gerant/dashboard" (click)="sidebarOpen.set(false)">
-      <span class="manager-brand-mark">D</span>
-      <span><strong>Dar Dmana</strong><small>ESPACE GÉRANT</small></span>
+    <a class="manager-brand" [routerLink]="auth.currentRole() === 'ADMIN' ? '/admin/dashboard' : '/gerant/dashboard'" (click)="sidebarOpen.set(false)">
+      <span class="manager-brand-mark">Q</span>
+      <span><strong>Dar Dmana</strong><small>{{ auth.currentRole() === 'ADMIN' ? 'ESPACE ADMIN' : 'ESPACE GÉRANT' }}</small></span>
     </a>
 
     <p class="manager-nav-label">MENU PRINCIPAL</p>
@@ -25,13 +25,16 @@
       <button type="button" [class.active]="section() === 'paiements'" [attr.aria-current]="section() === 'paiements' ? 'page' : null" (click)="switchSection('paiements')">
         <span class="manager-nav-icon" aria-hidden="true">◎</span><span>Paiements</span>
       </button>
+      <a class="manager-nav-link" [routerLink]="auth.currentRole() === 'ADMIN' ? '/admin/commandes' : '/gerant/commandes'" (click)="sidebarOpen.set(false)">
+        <span class="manager-nav-icon" aria-hidden="true">☰</span><span>Commandes</span>
+      </a>
     </nav>
 
     <div class="manager-sidebar-bottom">
       <a class="manager-public-link" routerLink="/carte"><span aria-hidden="true">↗</span> Voir la carte publique</a>
       <div class="manager-user">
         <span class="manager-avatar">{{ nameInitials() }}</span>
-        <span class="manager-user-info"><strong>{{ auth.currentName() }}</strong><small>Gérant</small></span>
+        <span class="manager-user-info"><strong>{{ auth.currentName() }}</strong><small>{{ auth.currentRole() === 'ADMIN' ? 'Administrateur' : 'Gérant' }}</small></span>
         <button type="button" aria-label="Se déconnecter" title="Se déconnecter" (click)="logout()">⇥</button>
       </div>
     </div>
@@ -49,7 +52,7 @@
         <h1>{{ sectionTitle() }}</h1>
         <span>{{ sectionDescription() }}</span>
       </div>
-      <div class="manager-topbar-user"><span class="manager-avatar">{{ nameInitials() }}</span><span><strong>{{ auth.currentName() }}</strong><small>Gérant du restaurant</small></span></div>
+      <div class="manager-topbar-user"><span class="manager-avatar">{{ nameInitials() }}</span><span><strong>{{ auth.currentName() }}</strong><small>{{ auth.currentRole() === 'ADMIN' ? 'Administrateur' : 'Gérant du restaurant' }}</small></span></div>
     </header>
 
     <main class="manager-page">

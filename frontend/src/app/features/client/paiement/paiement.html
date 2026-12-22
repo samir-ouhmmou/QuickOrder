@@ -68,6 +68,63 @@
             </label>
           </fieldset>
 
+          @if (mode() === 'CARTE') {
+            <form id="carte-form" class="card-form" [formGroup]="carteForm" (ngSubmit)="enregistrerPaiement()">
+              <label class="card-form__field" for="carte-titulaire">
+                {{ i18n.t('payment.cardHolder') }}
+                <input
+                  id="carte-titulaire"
+                  type="text"
+                  formControlName="titulaire"
+                  autocomplete="off"
+                  [placeholder]="i18n.t('payment.cardHolderPlaceholder')"
+                  [attr.aria-invalid]="champInvalide('titulaire')"
+                  aria-describedby="carte-titulaire-erreur"
+                />
+                <small id="carte-titulaire-erreur">{{ champInvalide('titulaire') ? i18n.t('payment.cardHolderError') : '' }}</small>
+              </label>
+              <label class="card-form__field" for="carte-numero">
+                {{ i18n.t('payment.cardNumber') }}
+                <input
+                  id="carte-numero"
+                  type="text"
+                  formControlName="numero"
+                  autocomplete="off"
+                  inputmode="numeric" maxlength="19" placeholder="4242 4242 4242 4242"
+                  [attr.aria-invalid]="champInvalide('numero')"
+                  aria-describedby="carte-numero-erreur"
+                />
+                <small id="carte-numero-erreur">{{ champInvalide('numero') ? i18n.t('payment.cardNumberError') : '' }}</small>
+              </label>
+              <label class="card-form__field" for="carte-expiration">
+                {{ i18n.t('payment.cardExpiry') }}
+                <input
+                  id="carte-expiration"
+                  type="text"
+                  formControlName="expiration"
+                  autocomplete="off"
+                  inputmode="numeric" maxlength="5" placeholder="MM/AA"
+                  [attr.aria-invalid]="champInvalide('expiration')"
+                  aria-describedby="carte-expiration-erreur"
+                />
+                <small id="carte-expiration-erreur">{{ champInvalide('expiration') ? i18n.t('payment.cardExpiryError') : '' }}</small>
+              </label>
+              <label class="card-form__field" for="carte-cvc">
+                {{ i18n.t('payment.cardCvc') }}
+                <input
+                  id="carte-cvc"
+                  type="text"
+                  formControlName="cvc"
+                  autocomplete="off"
+                  inputmode="numeric" maxlength="3" placeholder="123"
+                  [attr.aria-invalid]="champInvalide('cvc')"
+                  aria-describedby="carte-cvc-erreur"
+                />
+                <small id="carte-cvc-erreur">{{ champInvalide('cvc') ? i18n.t('payment.cardCvcError') : '' }}</small>
+              </label>
+            </form>
+          }
+
           <p class="payment__notice" role="note">
             {{ i18n.t('payment.notice') }}
           </p>
@@ -78,7 +135,7 @@
             [disabled]="saving()"
             (click)="enregistrerPaiement()"
           >
-            {{ saving() ? i18n.t('payment.saving') : i18n.t('payment.submit') }}
+            {{ saving() ? i18n.t('payment.saving') : i18n.t('payment.pay') + ' ' + formatPrix(order.montantTotal) }}
           </button>
         } @else if (order.etatCommande === 'ANNULEE') {
           <p class="payment__error" role="alert">{{ i18n.t('payment.cancelled') }}</p>

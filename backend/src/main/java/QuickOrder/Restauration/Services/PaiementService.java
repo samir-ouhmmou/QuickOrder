@@ -85,10 +85,15 @@ public class PaiementService {
         paiement.setCommande(commande);
         paiement.setMontant(montant);
         paiement.setMode(request.mode());
-        paiement.setEtat(EtatPaiement.EN_ATTENTE);
+        // shortcut: paiement simulé, accepté sans vérification ; à remplacer par la confirmation d'un vrai prestataire.
+        paiement.setEtat(EtatPaiement.ACCEPTE);
         paiement.setDatePaiement(LocalDateTime.now());
         if (cleIdempotence != null) {
             paiement.setIdempotencyKey(cleIdempotence);
+        }
+        // Payée avant d'être servie, la commande garde son état : PAYEE la retirerait du circuit de préparation.
+        if (commande.getEtat() == EtatCommande.SERVIE) {
+            commande.changerEtat(EtatCommande.PAYEE);
         }
         return toResponse(paiementRepo.save(paiement));
     }

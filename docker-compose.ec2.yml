@@ -1,0 +1,6 @@
+﻿services:
+  frontend:
+    environment:
+      NG_ALLOWED_HOSTS: 16.171.19.23
+    ports:
+      - "0.0.0.0:4000:4000"

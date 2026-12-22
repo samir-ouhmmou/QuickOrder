@@ -95,6 +95,8 @@ jobs:
           load: true
           push: false
           tags: quickorder-${{ matrix.service }}:ci
+          # Sinon "apk upgrade" est repris du cache et les correctifs Alpine récents manquent.
+          no-cache-filters: runtime
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
       - name: Trivy image

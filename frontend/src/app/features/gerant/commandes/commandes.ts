@@ -1,7 +1,8 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { Auth } from '../../../services/auth/auth';
 import {
   EtatCommande,
   GerantCommandeDTO,
@@ -19,6 +20,13 @@ type Feedback = { kind: 'success' | 'error'; text: string };
 })
 export class GerantCommandes {
   private readonly service = inject(GerantCommandeService);
+  private readonly auth = inject(Auth);
+  private readonly router = inject(Router);
+
+  readonly dashboardUrl = computed(() =>
+    this.auth.currentRole() === 'ADMIN' ? '/admin/dashboard' : '/gerant/dashboard',
+  );
+  readonly isEmbeddedInAdmin = computed(() => this.router.url.startsWith('/admin'));
 
   readonly commandes = signal<GerantCommandeDTO[]>([]);
   readonly loading = signal(true);
