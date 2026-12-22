@@ -31,8 +31,8 @@ public class AdministrateurInitializer {
                 return;
             }
             if(adminFirstName.isBlank()||adminLastName.isBlank()||emailadmin.isBlank()||adminPassword.isBlank()){
-                throw new IllegalStateException("Les variables d'administrateur sont oblegatoires ");
-
+                System.out.println("Initialisation administrateur ignorée : variables administrateur absentes.");
+                return;
             }
         if (utilisateurRepo.existsByEmail(emailadmin)){
             throw new IllegalStateException(

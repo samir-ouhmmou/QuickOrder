@@ -60,7 +60,7 @@ Les variables du backend sont décrites dans [backend/.env.example](backend/.env
 
 ## Comptes
 
-- **Administrateur** : créé au premier démarrage sur une base vide à partir de `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FIRST_NAME` et `ADMIN_LAST_NAME`. Ces variables sont obligatoires tant qu'aucun administrateur n'existe.
+- **Administrateur** : si `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_FIRST_NAME` et `ADMIN_LAST_NAME` sont renseignées, le compte est créé au premier démarrage sur une base sans administrateur. Si elles sont absentes, le démarrage continue sans créer de compte administrateur.
 - **Gérant** (optionnel) : renseigner les 4 variables `MANAGER_EMAIL`, `MANAGER_PASSWORD`, `MANAGER_FIRST_NAME` et `MANAGER_LAST_NAME` ensemble. Si l'adresse correspond déjà à un compte gérant, son mot de passe n'est pas modifié. Pour le réinitialiser, ajouter `MANAGER_RESET_PASSWORD=true` le temps d'un redémarrage, puis le retirer.
 - **Clients de démonstration** : le profil `dev` uniquement crée 10 comptes `@quickorder.test` et 15 tables, de façon idempotente (les données existantes ne sont jamais remplacées) :
   - adresses : `amine.elamrani`, `youssef.bennani`, `salma.alaoui`, `imane.berrada`, `hamza.idrissi`, `fatima.zahra`, `omar.mansouri`, `sara.chraibi`, `mehdi.lahlou` et `ghita.tazi`, chacune suivie de `@quickorder.test`.

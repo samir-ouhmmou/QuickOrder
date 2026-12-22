@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 set -Eeuo pipefail
 
 APP_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,7 +14,7 @@ if [[ ! -f docker-compose.ec2.yml ]]; then
   exit 1
 fi
 
-for name in POSTGRES_PASSWORD JWT_SECRET ADMIN_EMAIL ADMIN_PASSWORD ADMIN_FIRST_NAME ADMIN_LAST_NAME; do
+for name in POSTGRES_PASSWORD JWT_SECRET; do
   if ! grep -Eq "^${name}=.+" .env; then
     echo "Erreur : ${name} est vide ou absent dans .env." >&2
     exit 1

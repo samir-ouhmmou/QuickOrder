@@ -49,15 +49,11 @@ cp .env.example .env
 nano .env
 ```
 
-Renseignez au minimum ces variables dans `.env` :
+Renseignez les secrets PostgreSQL et JWT. Les variables d'administrateur sont facultatives; sans elles, le backend démarre sans créer de nouvel administrateur.
 
 ```dotenv
 POSTGRES_PASSWORD=UN_MOT_DE_PASSE_LONG_ET_UNIQUE
 JWT_SECRET=COLLER_ICI_LA_CLE_GENEREE
-ADMIN_EMAIL=admin@exemple.com
-ADMIN_PASSWORD=UN_AUTRE_MOT_DE_PASSE_LONG_ET_UNIQUE
-ADMIN_FIRST_NAME=Admin
-ADMIN_LAST_NAME=QuickOrder
 FRONTEND_BASE_URL=http://16.171.19.23:4000
 CORS_ALLOWED_ORIGINS=http://16.171.19.23:4000
 ```
@@ -74,7 +70,7 @@ Copiez la sortie dans `.env`. Enregistrez puis quittez nano (`Ctrl+O`, Entrée, 
 chmod 600 .env
 ```
 
-L'administrateur est créé au premier démarrage d'une base vide. Gardez ces identifiants en lieu sûr.
+Si les quatre variables `ADMIN_*` sont définies et qu'aucun administrateur n'existe dans la base, l'application crée ce compte au démarrage. Si elles ne sont pas définies, le démarrage continue sans créer d'administrateur.
 
 ## 5. Construire et démarrer
 

@@ -43,7 +43,7 @@ Copier [.env.example](../.env.example) en `.env` (ignoré par Git) :
 |---|---|---|
 | `POSTGRES_PASSWORD` | oui | Mot de passe PostgreSQL. **Il n'est appliqué qu'à la création du volume** : avec un volume existant, indiquer le mot de passe déjà en place. |
 | `JWT_SECRET` | oui | Clé HS256 en Base64 (au moins 256 bits). Le fichier d'exemple donne la commande de génération. |
-| `ADMIN_*` | sur une base vide | Compte administrateur initial |
+| `ADMIN_*` | non | Compte administrateur initial, créé seulement si les 4 valeurs sont définies et qu'aucun administrateur n'existe déjà |
 | `MANAGER_*`, `GOOGLE_*` | non | Compte gérant, connexion Google |
 | `FRONTEND_BIND` / `FRONTEND_HOST_PORT` | non | `127.0.0.1` / `4000` par défaut. Mettre `0.0.0.0` pour un accès depuis le réseau local. |
 | `FRONTEND_BASE_URL`, `CORS_ALLOWED_ORIGINS`, `NG_ALLOWED_HOSTS` | non | À adapter si le site est servi sous un autre nom que `localhost` |
