@@ -45,6 +45,7 @@ if [[ -z "${EC2_PUBLIC_IP:-}" ]]; then
   exit 1
 fi
 export EC2_PUBLIC_IP
+export FRONTEND_BIND="0.0.0.0"
 export FRONTEND_BASE_URL="http://${EC2_PUBLIC_IP}:4000"
 export CORS_ALLOWED_ORIGINS="http://${EC2_PUBLIC_IP}:4000"
 echo "IP publique EC2 détectée : ${EC2_PUBLIC_IP}"
